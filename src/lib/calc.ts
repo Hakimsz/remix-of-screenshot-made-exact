@@ -238,3 +238,20 @@ export function riasecResult(answers: (RiasecType | null)[]) {
   const ranking = [...RIASEC_TYPES].sort((a, b) => scores[b] - scores[a]);
   return { scores, top: ranking[0] ?? "R", ranking };
 }
+
+/** Estimasi kasar Tryout Mini: dasar 300, tiap jawaban benar menambah 100 (maksimal 1000). */
+export const MINI_TRYOUT_BASE = 300;
+export const MINI_TRYOUT_PER_CORRECT = 100;
+
+export function miniTryoutResult(answers: (number | null)[], keys: number[]) {
+  const correct = keys.map((key, i) => answers[i] === key);
+  const correctCount = correct.filter(Boolean).length;
+  const answered = keys.filter((_, i) => (answers[i] ?? null) !== null).length;
+  return {
+    correct,
+    correctCount,
+    answered,
+    total: keys.length,
+    score: Math.min(1000, MINI_TRYOUT_BASE + MINI_TRYOUT_PER_CORRECT * correctCount),
+  };
+}

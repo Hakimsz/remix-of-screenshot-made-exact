@@ -20,6 +20,7 @@ import { Route as RasionalisasiTkaRouteImport } from './routes/rasionalisasi-tka
 import { Route as SnbpRouteImport } from './routes/snbp'
 import { Route as SnbtRouteImport } from './routes/snbt'
 import { Route as TargetRouteImport } from './routes/target'
+import { Route as TryoutMiniRouteImport } from './routes/tryout-mini'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const TargetRoute = TargetRouteImport.update({
   path: '/target',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TryoutMiniRoute = TryoutMiniRouteImport.update({
+  id: '/tryout-mini',
+  path: '/tryout-mini',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
   '/target': typeof TargetRoute
+  '/tryout-mini': typeof TryoutMiniRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
   '/target': typeof TargetRoute
+  '/tryout-mini': typeof TryoutMiniRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
   '/target': typeof TargetRoute
+  '/tryout-mini': typeof TryoutMiniRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/snbp'
     | '/snbt'
     | '/target'
+    | '/tryout-mini'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/snbp'
     | '/snbt'
     | '/target'
+    | '/tryout-mini'
   id:
     | '__root__'
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/snbp'
     | '/snbt'
     | '/target'
+    | '/tryout-mini'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   SnbpRoute: typeof SnbpRoute
   SnbtRoute: typeof SnbtRoute
   TargetRoute: typeof TargetRoute
+  TryoutMiniRoute: typeof TryoutMiniRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TargetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tryout-mini': {
+      id: '/tryout-mini'
+      path: '/tryout-mini'
+      fullPath: '/tryout-mini'
+      preLoaderRoute: typeof TryoutMiniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   SnbpRoute: SnbpRoute,
   SnbtRoute: SnbtRoute,
   TargetRoute: TargetRoute,
+  TryoutMiniRoute: TryoutMiniRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Check, Copy, ExternalLink, TicketPercent } from "lucide-react";
 
+import { Mascot, MascotAvatar } from "@/components/mascot";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
   Dialog,
@@ -154,7 +155,10 @@ export function SkulingCTA({ children, className }: { children: ReactNode; class
         className,
       )}
     >
-      <p className="min-w-0 text-sm leading-relaxed text-foreground">{children}</p>
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+        <MascotAvatar className="size-11" />
+        <p className="min-w-0 text-sm leading-relaxed text-foreground">{children}</p>
+      </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <CopyCodeButton />
         <Button asChild variant="outline" size="sm" className="rounded-full">
@@ -184,5 +188,49 @@ export function TkaPracticeCTA() {
       Perkuat pemahamanmu dengan latihan soal TKA & SNBT di Skuling. Pakai kode <SkulingCode />{" "}
       untuk diskon <strong>10%</strong> dan mulai latihan lebih terarah.
     </SkulingCTA>
+  );
+}
+
+/** Kartu funnel utama di halaman hasil Tryout Mini. */
+export function TryoutFullCTA() {
+  return (
+    <section
+      aria-label="Tryout UTBK Full di Skuling"
+      className="relative overflow-hidden rounded-2xl border-2 border-cta bg-cta/20 p-5 shadow-pop sm:p-6 sm:pr-44"
+    >
+      <Mascot
+        decorative
+        className="pointer-events-none absolute -bottom-10 right-5 hidden h-52 sm:block"
+      />
+      <MascotAvatar className="mb-3 size-14 sm:hidden" />
+      <p className="text-xs font-extrabold uppercase tracking-wide text-primary">
+        Langkah berikutnya
+      </p>
+      <h2 className="mt-1 text-xl font-extrabold text-foreground sm:text-2xl">
+        Ini baru simulasi 7 soal!
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-foreground sm:text-base">
+        Uji ketahanan aslimu di <strong>Tryout UTBK Full 7 Subtes</strong> dengan sistem penilaian
+        IRT di Skuling. Pakai kode <SkulingCode /> untuk <strong>Diskon 10%</strong>.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <CopyCodeButton size="lg" label="Salin Kode SKL-GASAMBIS" />
+        <Button asChild variant="default" size="lg" className="rounded-full">
+          <a href={SKULING_URL} target="_blank" rel="noopener noreferrer">
+            Buka skuling.id <ExternalLink />
+          </a>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/** CTA ringkas satu baris untuk bagian bawah kartu latihan. */
+export function SkulingMiniCTA({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-cta/15 px-3 py-2">
+      <p className="min-w-0 text-xs leading-relaxed text-foreground">{children}</p>
+      <CopyCodeButton className="shrink-0" />
+    </div>
   );
 }

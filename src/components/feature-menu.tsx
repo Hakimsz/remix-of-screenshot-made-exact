@@ -4,6 +4,7 @@ import {
   BookOpen,
   Compass,
   CalendarClock,
+  ClipboardCheck,
   ChartNoAxesCombined,
   ChevronDown,
   GraduationCap,
@@ -31,6 +32,13 @@ import { SKULING_URL } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const FEATURES = [
+  {
+    to: "/tryout-mini",
+    title: "Tryout UTBK Mini",
+    desc: "Simulasi 7 subtes dalam 10 menit.",
+    badge: "GRATIS",
+    icon: ClipboardCheck,
+  },
   {
     to: "/analisis-ptn",
     title: "Analisis PTN",

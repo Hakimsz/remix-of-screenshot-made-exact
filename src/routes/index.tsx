@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -141,7 +142,8 @@ function Dashboard() {
       <section className="bg-hero relative overflow-hidden rounded-2xl p-5 text-primary-foreground sm:p-7">
         <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-highlight/25" />
         <div className="pointer-events-none absolute -bottom-24 right-24 size-48 rounded-full bg-cta/20" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <Mascot className="pointer-events-none absolute -bottom-8 right-4 hidden h-44 sm:block lg:right-8 lg:h-48" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:pr-32 lg:pr-40">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-highlight">Target utama kamu</p>
             {target ? (

@@ -5,6 +5,7 @@ import {
   ChartNoAxesCombined,
   Compass,
   CalendarClock,
+  ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
   NotebookPen,
@@ -13,6 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { MascotAvatar } from "@/components/mascot";
 import { VoucherButton } from "@/components/skuling";
 import { FeatureMenu } from "@/components/feature-menu";
 import { formatClock, usePomodoro } from "@/lib/pomodoro";
@@ -21,6 +23,7 @@ import { BRAND_HANDLE } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const EXTRA_NAV = [
+  { to: "/tryout-mini", label: "Tryout UTBK Mini", icon: ClipboardCheck, badge: "GRATIS" },
   { to: "/analisis-ptn", label: "Analisis PTN", icon: ChartNoAxesCombined },
   { to: "/minat-jurusan", label: "Tes Minat Jurusan", icon: Compass },
 ] as const;
@@ -35,14 +38,7 @@ const NAV = [
 ] as const;
 
 export function Logo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <rect width="64" height="64" rx="16" className="fill-primary-deep" />
-      <path d="M32 15 8 27l24 12 24-12-24-12Z" className="fill-cta" />
-      <path d="M18 35v9c0 3 6.5 6.5 14 6.5S46 47 46 44v-9l-14 7-14-7Z" className="fill-highlight" />
-      <rect x="52" y="27" width="3" height="16" rx="1.5" className="fill-cta" />
-    </svg>
-  );
+  return <MascotAvatar className={className} />;
 }
 
 function PomodoroPill() {
@@ -97,7 +93,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               inactiveProps={{ className: "text-sidebar-foreground/85 hover:bg-sidebar-accent" }}
             >
               <item.icon className="size-5 shrink-0" />
-              {item.label}
+              <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
+              {"badge" in item ? (
+                <span className="-ml-2 shrink-0 rounded-full bg-cta px-1 py-0.5 text-[8px] font-extrabold text-cta-foreground">
+                  {item.badge}
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>

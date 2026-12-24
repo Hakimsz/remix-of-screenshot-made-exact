@@ -13,7 +13,14 @@
 - [x] Uji rumus, navigasi dan tampilan desktop/mobile; simpan perubahan
 
 ## Upgrade tahap 2
-- [ ] Analisis PTN: tab SNBP (peluang, zona, urutan pilihan) dan SNBT (gap, subtes prioritas) + CTA Skuling
-- [ ] Tes Minat Jurusan RIASEC 10 soal, hasil tersimpan, simpan ke Target Kampus
-- [ ] Tautan di menu Semua Fitur dan sidebar
-- [ ] Uji rumus, tampilan desktop/mobile; simpan perubahan
+- [x] Analisis PTN: tab SNBP (peluang, zona, urutan pilihan) dan SNBT (gap, subtes prioritas) + CTA Skuling
+- [x] Tes Minat Jurusan RIASEC 10 soal, hasil tersimpan, simpan ke Target Kampus
+- [x] Tautan di menu Semua Fitur dan sidebar
+- [x] Uji rumus, tampilan desktop/mobile; simpan perubahan
+
+## Upgrade tahap 3
+- [x] Tryout UTBK Mini: 7 soal, timer 10 menit, rapor diagnostik, kartu Skuling
+- [x] Materi: tab Latihan Soal per Subtes dengan cek jawaban instan
+- [x] Tautan Tryout UTBK Mini di sidebar dan menu Semua Fitur (badge GRATIS)
+- [x] Maskot: logo header/sidebar, hero dashboard, kartu Skuling, layar pembuka tryout
+- [x] Uji di browser desktop/mobile; simpan perubahan
