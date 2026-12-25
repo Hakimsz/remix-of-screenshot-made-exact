@@ -424,21 +424,6 @@ function AnalysisPage() {
                     desc="Hasil muncul otomatis setelah nilai valid (0–100) tersedia."
                   />
                 )}
-                <div className="rounded-xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
-                  <strong className="text-foreground">Rumus simulasi terbuka</strong>
-                  <p className="mt-1">
-                    50 + 6 × (rapor − estimasi) + 2 × (rata-rata pendukung − estimasi) + prestasi +
-                    akreditasi + alumni. Dibulatkan dan dibatasi 5–95%.
-                  </p>
-                  <p className="mt-2">
-                    Prestasi: 0/3/6/10 · Akreditasi: A +3, B 0, lainnya −5 · Alumni: baik +5,
-                    belum/tidak tahu 0, kurang baik −10. Hijau ≥70% · Aman 50–69% · Waspada &lt;50%.
-                  </p>
-                  <p className="mt-2">
-                    Bobot dan batas adalah asumsi latihan, bukan standar resmi. Eligible, kuota,
-                    portofolio dan jumlah pesaing tidak dihitung.
-                  </p>
-                </div>
               </div>
             </Panel>
           </div>
