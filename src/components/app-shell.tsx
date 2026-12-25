@@ -1,24 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  BookOpen,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Compass,
-  CalendarClock,
-  ClipboardCheck,
-  GraduationCap,
-  LayoutDashboard,
-  Newspaper,
-  NotebookPen,
-  Scale,
-  School,
-  Settings,
-  TicketPercent,
-  Timer,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { Settings, Timer } from "lucide-react";
 
 import { MascotAvatar } from "@/components/mascot";
 import { VoucherButton } from "@/components/skuling";
@@ -30,18 +12,18 @@ import { cn } from "@/lib/utils";
 import type { FileRouteTypes } from "@/routeTree.gen";
 
 const NAV = [
-  { to: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard },
-  { to: "/target", label: "Target Kampus", short: "Target", icon: GraduationCap },
-  { to: "/snbp", label: "SNBP Tracker", short: "SNBP", icon: NotebookPen },
-  { to: "/snbt", label: "SNBT Tracker", short: "SNBT", icon: TrendingUp },
-  { to: "/materi", label: "Materi & Cheat-Sheet", short: "Materi", icon: BookOpen },
-  { to: "/jadwal", label: "Jadwal & Pomodoro", short: "Jadwal", icon: CalendarClock },
+  { to: "/", label: "Dashboard", short: "Home", emoji: "🏠" },
+  { to: "/target", label: "Target Kampus", short: "Target", emoji: "🎯" },
+  { to: "/snbp", label: "SNBP Tracker", short: "SNBP", emoji: "🧮" },
+  { to: "/snbt", label: "SNBT Tracker", short: "SNBT", emoji: "📈" },
+  { to: "/materi", label: "Materi & Cheat-Sheet", short: "Materi", emoji: "📚" },
+  { to: "/jadwal", label: "Jadwal & Pomodoro", short: "Jadwal", emoji: "⏰" },
 ] as const;
 
 type NavItem = {
   to: FileRouteTypes["to"];
   label: string;
-  icon: LucideIcon;
+  emoji: string;
   badge?: string;
 };
 
@@ -50,19 +32,19 @@ const NAV_GROUPS: { label: string; items: readonly NavItem[] }[] = [
   {
     label: "Alat & Simulasi",
     items: [
-      { to: "/tryout-mini", label: "Tryout UTBK Mini", icon: ClipboardCheck, badge: "GRATIS" },
-      { to: "/analisis-ptn", label: "Analisis PTN", icon: ChartNoAxesCombined },
-      { to: "/minat-jurusan", label: "Tes Minat Jurusan", icon: Compass },
-      { to: "/kuota-sekolah", label: "Cek Kuota Sekolah", icon: School },
-      { to: "/rasionalisasi-tka", label: "Rasionalisasi TKA", icon: Scale },
+      { to: "/tryout-mini", label: "Tryout UTBK Mini", emoji: "📝", badge: "GRATIS" },
+      { to: "/analisis-ptn", label: "Analisis PTN", emoji: "📊" },
+      { to: "/minat-jurusan", label: "Tes Minat Jurusan", emoji: "🧭" },
+      { to: "/kuota-sekolah", label: "Cek Kuota Sekolah", emoji: "🏫" },
+      { to: "/rasionalisasi-tka", label: "Rasionalisasi TKA", emoji: "📐" },
     ],
   },
   {
     label: "Info & Program",
     items: [
-      { to: "/jadwal-seleksi", label: "Jadwal Seleksi PTN", icon: CalendarDays },
-      { to: "/artikel-info", label: "Artikel & Info", icon: Newspaper },
-      { to: "/program-skuling", label: "Program Skuling", icon: TicketPercent, badge: "-10%" },
+      { to: "/jadwal-seleksi", label: "Jadwal Seleksi PTN", emoji: "📅" },
+      { to: "/artikel-info", label: "Artikel & Info", emoji: "📰" },
+      { to: "/program-skuling", label: "Program Skuling", emoji: "🚀", badge: "-10%" },
     ],
   },
 ];
@@ -77,7 +59,7 @@ function PomodoroPill() {
   return (
     <Link
       to="/jadwal"
-      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold tabular-nums text-primary-foreground"
+      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1.5 text-xs font-bold tabular-nums text-white shadow-sm"
       aria-label={`Timer ${mode === "focus" ? "fokus" : "istirahat"} berjalan`}
     >
       <Timer className="size-3.5" />
@@ -104,18 +86,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-sidebar p-4 text-sidebar-foreground lg:flex overflow-y-auto">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto bg-gradient-to-b from-[#1E3A8A] via-[#27399A] to-[#312E81] p-4 text-sidebar-foreground shadow-xl lg:flex">
         <Link to="/" className="flex items-center gap-3 px-2 py-3">
           <Logo className="size-10 shrink-0" />
           <div className="min-w-0">
-            <p className="text-lg font-extrabold leading-tight">Sobat PTN</p>
-            <p className="text-xs text-sidebar-foreground/70">All-in-One Study OS</p>
+            <p className="text-lg font-extrabold leading-tight tracking-tight">Sobat PTN</p>
+            <p className="text-xs text-indigo-200/80">All-in-One Study OS</p>
           </div>
         </Link>
         <nav className="mt-4 flex flex-1 flex-col" aria-label="Menu utama">
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="mb-3">
-              <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">
+              <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-indigo-200/60">
                 {group.label}
               </p>
               <div className="flex flex-col gap-0.5">
@@ -124,18 +106,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     activeOptions={{ exact: true, includeSearch: false }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-all"
                     activeProps={{
-                      className: "bg-sidebar-primary text-sidebar-primary-foreground",
+                      className: "bg-cta text-cta-foreground shadow-sm",
                     }}
                     inactiveProps={{
-                      className: "text-sidebar-foreground/85 hover:bg-sidebar-accent",
+                      className: "text-white/85 hover:bg-white/10 hover:text-white",
                     }}
                   >
-                    <item.icon className="size-5 shrink-0" />
+                    <span className="text-base leading-none" aria-hidden="true">
+                      {item.emoji}
+                    </span>
                     <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
                     {item.badge ? (
-                      <span className="-ml-2 shrink-0 rounded-full bg-cta px-1 py-0.5 text-[8px] font-extrabold text-cta-foreground">
+                      <span className="-ml-2 shrink-0 rounded-full bg-amber-300 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-950">
                         {item.badge}
                       </span>
                     ) : null}
@@ -147,17 +131,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <Link
           to="/pengaturan"
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors"
-          activeProps={{ className: "bg-sidebar-primary text-sidebar-primary-foreground" }}
-          inactiveProps={{ className: "text-sidebar-foreground/85 hover:bg-sidebar-accent" }}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all"
+          activeProps={{ className: "bg-cta text-cta-foreground shadow-sm" }}
+          inactiveProps={{ className: "text-white/85 hover:bg-white/10 hover:text-white" }}
         >
-          <Settings className="size-5 shrink-0" />
+          <span className="text-base leading-none" aria-hidden="true">
+            ⚙️
+          </span>
           Pengaturan
         </Link>
-        <p className="mt-3 px-3 text-xs text-sidebar-foreground/60">{BRAND_HANDLE}</p>
+        <p className="mt-3 px-3 text-xs text-indigo-200/70">{BRAND_HANDLE}</p>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-indigo-100/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-2 px-4 pt-2 md:h-14 md:flex-nowrap md:pt-0 lg:px-8">
           <Link to="/" className="flex min-w-0 items-center gap-2 lg:hidden">
             <Logo className="size-8 shrink-0" />
@@ -175,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to="/pengaturan"
               aria-label="Pengaturan"
-              className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground lg:hidden"
+              className="flex size-9 items-center justify-center rounded-full border border-indigo-100 bg-card text-foreground shadow-2xs lg:hidden"
             >
               <Settings className="size-4" />
             </Link>
@@ -189,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Menu utama"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-indigo-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {NAV.map((item) => (
           <Link
@@ -197,18 +183,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             to={item.to}
             activeOptions={{ exact: true, includeSearch: false }}
             className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold")}
-            activeProps={{ className: "text-primary" }}
+            activeProps={{ className: "text-primary font-bold" }}
             inactiveProps={{ className: "text-muted-foreground" }}
           >
             {({ isActive }) => (
               <>
                 <span
                   className={cn(
-                    "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
-                    isActive && "bg-cta text-cta-foreground",
+                    "flex h-7 w-11 items-center justify-center rounded-full text-base transition-all",
+                    isActive && "bg-cta/90 shadow-xs scale-105",
                   )}
+                  aria-hidden="true"
                 >
-                  <item.icon className="size-[18px]" />
+                  {item.emoji}
                 </span>
                 {item.short}
               </>
