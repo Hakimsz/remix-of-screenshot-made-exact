@@ -48,19 +48,24 @@ function SchoolQuotaPage() {
     rank === "" ? null : Number(rank),
   );
   const ranking = result.ranking;
+  const totalNum = Number(total);
+  const rankNum = Number(rank);
+  const rankPct =
+    ranking && totalNum > 0 ? Math.min(100, Math.max(4, Math.round((rankNum / totalNum) * 100))) : 0;
+
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Cek Kuota Sekolah"
+        title="🏫 Cek Kuota Sekolah"
         desc="Kenali posisi peringkatmu dalam simulasi kuota eligible SNBP."
       />
-      <div className="rounded-2xl border border-highlight/30 bg-highlight/10 p-4 text-sm text-primary">
-        <strong>Simulasi, bukan penetapan resmi.</strong> Status eligible tidak berarti lolos SNBP.
-        Pastikan kuota, basis jumlah siswa, dan pemeringkatan ke pihak sekolah.
+      <div className="rounded-2xl border border-teal-200 bg-teal-50/80 p-4 text-sm text-teal-950">
+        <strong>ℹ️ Simulasi, bukan penetapan resmi.</strong> Status eligible tidak berarti lolos
+        SNBP. Pastikan kuota, basis jumlah siswa, dan pemeringkatan ke pihak sekolah.
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel
-          title="Data sekolah & peringkat"
+          title="📝 Data sekolah & peringkat"
           desc="Hasil berubah otomatis saat kamu mengisi data."
         >
           <div className="space-y-5">
@@ -84,7 +89,7 @@ function SchoolQuotaPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="rounded-xl bg-muted p-3">
+            <div className="rounded-xl border border-teal-100 bg-teal-50/50 p-3">
               <label htmlFor="e-rapor" className="flex items-center gap-3 text-sm font-semibold">
                 <Checkbox
                   id="e-rapor"
@@ -143,16 +148,19 @@ function SchoolQuotaPage() {
             </div>
           </div>
         </Panel>
-        <Panel title="Hasil simulasi" desc="Posisimu terhadap batas kuota sekolah.">
+        <Panel title="✨ Hasil simulasi" desc="Posisimu terhadap batas kuota sekolah.">
           <div className="space-y-4" aria-live="polite" aria-atomic="true">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-accent p-4">
-                <p className="text-xs text-muted-foreground">Persentase kuota</p>
-                <p className="mt-2 text-3xl font-extrabold text-primary">{result.percent}%</p>
+              <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-500 to-emerald-600 p-4 text-white shadow-xs">
+                <p className="text-xs font-semibold text-teal-50">Persentase kuota</p>
+                <p className="mt-1 text-3xl font-extrabold tabular-nums">{result.percent}%</p>
               </div>
-              <div className="rounded-2xl bg-accent p-4">
-                <p className="text-xs text-muted-foreground">Kursi eligible sekolah</p>
-                <p className="mt-2 text-3xl font-extrabold text-primary" data-testid="quota-seats">
+              <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+                <p className="text-xs font-semibold text-indigo-800">Kursi eligible sekolah</p>
+                <p
+                  className="mt-1 text-3xl font-extrabold tabular-nums text-indigo-700"
+                  data-testid="quota-seats"
+                >
                   {result.seats ?? "—"}
                 </p>
               </div>
@@ -160,11 +168,19 @@ function SchoolQuotaPage() {
             {ranking ? (
               <div
                 className={cn(
-                  "rounded-2xl border p-5",
-                  ranking.eligible ? "border-success/30 bg-success/10" : "border-cta/60 bg-cta/15",
+                  "rounded-2xl border p-5 shadow-xs",
+                  ranking.eligible
+                    ? "border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50"
+                    : "border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50",
                 )}
               >
-                <p className="text-lg font-extrabold text-primary" data-testid="quota-status">
+                <p
+                  className={cn(
+                    "text-xl font-extrabold",
+                    ranking.eligible ? "text-emerald-800" : "text-amber-900",
+                  )}
+                  data-testid="quota-status"
+                >
                   {ranking.eligible ? "ELIGIBLE ✅" : "BELUM ELIGIBLE ⚠️"}
                 </p>
                 <p className="mt-2 text-sm">
@@ -174,9 +190,36 @@ function SchoolQuotaPage() {
                       : `Peringkatmu ${ranking.gap} posisi di atas batas kuota.`
                     : `Naik ${-ranking.gap} peringkat untuk mencapai batas kuota.`}
                 </p>
+
+                {/* Visual bar posisi peringkat vs batas kuota */}
+                <div className="mt-4 space-y-1.5">
+                  <div className="flex justify-between text-[11px] font-bold text-muted-foreground">
+                    <span>Peringkat #1</span>
+                    <span className="text-emerald-700">Batas Kuota (#{result.seats})</span>
+                    <span>#{totalNum}</span>
+                  </div>
+                  <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className="h-full rounded-l-full bg-emerald-400/70"
+                      style={{ width: `${result.percent}%` }}
+                    />
+                    <div
+                      className={cn(
+                        "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm",
+                        ranking.eligible ? "bg-emerald-700" : "bg-rose-600",
+                      )}
+                      style={{ left: `${rankPct}%` }}
+                      title={`Posisimu: #${rankNum}`}
+                    />
+                  </div>
+                  <p className="text-right text-[11px] font-semibold text-muted-foreground">
+                    Posisimu: <strong>#{rankNum}</strong> dari {result.seats} kursi eligible
+                  </p>
+                </div>
+
                 {ranking.nearLimit && (
-                  <p className="mt-3 text-sm font-semibold text-primary">
-                    Mepet batas: jaga konsistensi rapor dan siapkan SNBT juga.
+                  <p className="mt-3 text-sm font-semibold text-amber-900">
+                    ⚡ Mepet batas: jaga konsistensi rapor dan siapkan SNBT juga.
                   </p>
                 )}
               </div>
