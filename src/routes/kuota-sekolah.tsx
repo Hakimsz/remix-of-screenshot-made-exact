@@ -230,11 +230,6 @@ function SchoolQuotaPage() {
                 desc="Masukkan jumlah siswa dan peringkat yang valid. Hasil langsung muncul tanpa tombol hitung."
               />
             )}
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Rumus: jumlah siswa × {result.percent}%, dibulatkan ke bawah agar konservatif. Mepet
-              berarti tepat di batas atau hingga 3 peringkat di atasnya. Pembulatan dan kuota resmi
-              tetap mengikuti ketentuan sekolah/SNPMB tahun berjalan.
-            </p>
           </div>
         </Panel>
       </div>
