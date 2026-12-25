@@ -2,14 +2,13 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Trash2, TrendingUp } from "lucide-react";
 import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
+  Cell,
+  LabelList,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -37,6 +36,7 @@ import { sortTryouts, subtestAverages, tryoutAverage } from "@/lib/calc";
 import { formatDate, todayISO } from "@/lib/format";
 import { newId, useStore } from "@/lib/store";
 import { SUBTEST_IDS, SUBTESTS, type SubtestId, type Tryout } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/snbt")({
   head: () => ({
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/snbt")({
       { property: "og:title", content: "SNBT Tracker Riwayat Tryout — Sobat PTN" },
       {
         property: "og:description",
-        content: "Riwayat tryout, grafik progres skor, dan radar kekuatan 7 subtes SNBT.",
+        content: "Riwayat tryout, grafik progres skor, dan analisis kekuatan 7 subtes SNBT.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -59,6 +59,44 @@ export const Route = createFileRoute("/snbt")({
   component: SnbtPage,
 });
 
+const SUBTEST_FALLBACK_COLORS = [
+  "#4F46E5",
+  "#7C3AED",
+  "#2563EB",
+  "#0EA5E9",
+  "#10B981",
+  "#F59E0B",
+  "#EC4899",
+];
+
+function barColor(score: number, targetScore: number | null, idx: number) {
+  if (targetScore === null) return SUBTEST_FALLBACK_COLORS[idx % SUBTEST_FALLBACK_COLORS.length];
+  if (score >= targetScore) return "#10B981"; // Hijau aman
+  if (score >= targetScore - 60) return "#F59E0B"; // Kuning mendekati
+  return "#F43F5E"; // Merah prioritas
+}
+
+function SnbtTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value?: number }>;
+  label?: string;
+}) {
+  if (!active || !payload?.length || payload[0]?.value == null) return null;
+  return (
+    <div className="rounded-xl border border-indigo-200 bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-base font-extrabold tabular-nums text-indigo-700">
+        <span className="size-2 rounded-full bg-indigo-500" />
+        {payload[0].value}
+      </p>
+    </div>
+  );
+}
+
 function SnbtPage() {
   const { data, update } = useStore();
   const sorted = useMemo(() => sortTryouts(data.tryouts), [data.tryouts]);
@@ -66,7 +104,7 @@ function SnbtPage() {
   const target = data.targets.find((t) => t.id === data.primaryTargetId) ?? data.targets[0] ?? null;
 
   const lineData = sorted.map((t) => ({ name: t.name, skor: tryoutAverage(t) }));
-  const radarData = avgs ? SUBTEST_IDS.map((id) => ({ subtes: id, skor: avgs[id] })) : [];
+  const subtestData = avgs ? SUBTEST_IDS.map((id) => ({ subtes: id, skor: avgs[id] })) : [];
   const best = sorted.length ? Math.max(...sorted.map(tryoutAverage)) : null;
   const overall = sorted.length
     ? Math.round(sorted.map(tryoutAverage).reduce((a, b) => a + b, 0) / sorted.length)
@@ -75,7 +113,7 @@ function SnbtPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="SNBT Tracker"
+        title="📈 SNBT Tracker"
         desc="Riwayat tryout untuk 7 subtes resmi SNBT (skala 0–1000)."
         action={
           <TryoutDialog
@@ -97,100 +135,162 @@ function SnbtPage() {
           <EmptyState
             icon={<TrendingUp />}
             title="Belum ada riwayat tryout"
-            desc="Klik Input Tryout untuk memasukkan skor 7 subtes. Grafik progres dan radar kekuatan akan langsung muncul."
+            desc="Klik Input Tryout untuk memasukkan skor 7 subtes. Grafik progres dan analisis kekuatan akan langsung muncul."
           />
         </Panel>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
             <MiniStat label="Jumlah TO" value={String(sorted.length)} />
-            <MiniStat label="Rata-rata" value={String(overall ?? "—")} />
+            <MiniStat label="Rata-rata" value={String(overall ?? "—")} accent />
             <MiniStat label="Skor terbaik" value={String(best ?? "—")} />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Panel
-              title="Progres skor TO"
+              title="🚀 Progres skor TO"
               desc={
                 target
-                  ? `Garis kuning = estimasi aman ${target.snbt}.`
+                  ? `Garis oranye = estimasi aman ${target.snbt}.`
                   : "Skor rata-rata tiap tryout."
               }
             >
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={lineData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <AreaChart data={lineData} margin={{ top: 14, right: 16, left: -16, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="snbtAreaFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="var(--border)"
+                      strokeOpacity={0.6}
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="name"
-                      tick={{ fontSize: 11 }}
+                      tick={{ fontSize: 11, fontWeight: 600 }}
                       stroke="var(--muted-foreground)"
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <YAxis
                       domain={[0, 1000]}
                       tick={{ fontSize: 11 }}
                       stroke="var(--muted-foreground)"
+                      axisLine={false}
+                      tickLine={false}
                     />
-                    <Tooltip contentStyle={{ borderRadius: 12, borderColor: "var(--border)" }} />
+                    <Tooltip content={<SnbtTooltip />} />
                     {target ? (
                       <ReferenceLine
                         y={target.snbt}
-                        stroke="var(--cta)"
+                        stroke="#F59E0B"
                         strokeWidth={2}
                         strokeDasharray="6 4"
+                        label={{
+                          value: `Target ${target.snbt}`,
+                          position: "insideTopRight",
+                          fill: "#B45309",
+                          fontSize: 11,
+                          fontWeight: 700,
+                        }}
                       />
                     ) : null}
-                    <Line
+                    <Area
                       isAnimationActive={false}
                       type="monotone"
                       dataKey="skor"
                       name="Skor TO"
-                      stroke="var(--primary)"
+                      stroke="#4F46E5"
                       strokeWidth={3}
-                      dot={{ r: 5 }}
+                      fill="url(#snbtAreaFill)"
+                      dot={{ r: 5, fill: "#6366F1", stroke: "#FFFFFF", strokeWidth: 2.5 }}
+                      activeDot={{ r: 7, fill: "#4F46E5", stroke: "#FFFFFF", strokeWidth: 2.5 }}
                     />
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             </Panel>
 
-            <Panel title="Kekuatan per subtes" desc="Rata-rata tiap subtes dari seluruh tryout.">
+            <Panel
+              title="📊 Kekuatan 7 subtes"
+              desc={
+                target
+                  ? "Hijau: di atas target · Kuning: mendekati · Merah: prioritas kejar."
+                  : "Rata-rata tiap subtes dari seluruh tryout."
+              }
+            >
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData} outerRadius="72%">
-                    <PolarGrid stroke="var(--border)" />
-                    <PolarAngleAxis
+                  <BarChart
+                    data={subtestData}
+                    margin={{ top: 20, right: 8, left: -18, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="var(--border)"
+                      strokeOpacity={0.6}
+                      vertical={false}
+                    />
+                    <XAxis
                       dataKey="subtes"
                       tick={{ fontSize: 12, fontWeight: 700, fill: "var(--foreground)" }}
+                      axisLine={false}
+                      tickLine={false}
                     />
-                    <PolarRadiusAxis domain={[0, 1000]} tick={false} axisLine={false} />
-                    <Tooltip contentStyle={{ borderRadius: 12, borderColor: "var(--border)" }} />
-                    <Radar
-                      isAnimationActive={false}
-                      dataKey="skor"
-                      name="Rata-rata"
-                      stroke="var(--primary)"
-                      fill="var(--highlight)"
-                      fillOpacity={0.45}
-                      strokeWidth={2}
+                    <YAxis
+                      domain={[0, 1000]}
+                      tick={{ fontSize: 11 }}
+                      stroke="var(--muted-foreground)"
+                      axisLine={false}
+                      tickLine={false}
                     />
-                  </RadarChart>
+                    <Tooltip content={<SnbtTooltip />} cursor={{ fill: "rgba(99, 102, 241, 0.06)" }} />
+                    {target ? (
+                      <ReferenceLine
+                        y={target.snbt}
+                        stroke="#F59E0B"
+                        strokeWidth={2}
+                        strokeDasharray="5 4"
+                      />
+                    ) : null}
+                    <Bar isAnimationActive={false} dataKey="skor" name="Rata-rata" radius={[8, 8, 0, 0]}>
+                      {subtestData.map((entry, idx) => (
+                        <Cell
+                          key={entry.subtes}
+                          fill={barColor(entry.skor, target ? target.snbt : null, idx)}
+                        />
+                      ))}
+                      <LabelList
+                        dataKey="skor"
+                        position="top"
+                        style={{ fontSize: 11, fontWeight: 700, fill: "var(--foreground)" }}
+                      />
+                    </Bar>
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             </Panel>
           </div>
 
-          <Panel title="Riwayat tryout" desc="Terbaru di atas.">
+          <Panel title="🗂️ Riwayat tryout" desc="Terbaru di atas.">
             <ul className="space-y-3">
               {[...sorted].reverse().map((t) => (
-                <li key={t.id} className="rounded-2xl border border-border p-3">
+                <li
+                  key={t.id}
+                  className="rounded-2xl border border-border p-3.5 transition-colors hover:border-indigo-200"
+                >
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                     <div className="min-w-0">
                       <p className="truncate font-bold">{t.name}</p>
                       <p className="text-xs text-muted-foreground">{formatDate(t.date)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-full bg-primary px-3 py-1 text-sm font-extrabold tabular-nums text-primary-foreground">
+                      <span className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1 text-sm font-extrabold tabular-nums text-white shadow-xs">
                         {tryoutAverage(t)}
                       </span>
                       <Button
@@ -224,10 +324,30 @@ function SnbtPage() {
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
+function MiniStat({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
-    <div className="card-surface p-3 sm:p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+    <div
+      className={cn(
+        "card-surface p-3 sm:p-4",
+        accent && "border-indigo-500/30 bg-gradient-to-br from-indigo-600 to-violet-600 text-white",
+      )}
+    >
+      <p
+        className={cn(
+          "text-xs font-semibold",
+          accent ? "text-indigo-100" : "text-muted-foreground",
+        )}
+      >
+        {label}
+      </p>
       <p className="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl">{value}</p>
     </div>
   );
