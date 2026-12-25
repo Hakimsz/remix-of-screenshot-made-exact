@@ -59,6 +59,11 @@ const ZONES: Record<SnbpZone, string> = {
   aman: "Zona Aman",
   waspada: "Zona Waspada",
 };
+const ZONE_EMOJI: Record<SnbpZone, string> = {
+  hijau: "✅",
+  aman: "👍",
+  waspada: "⚠️",
+};
 const numberScore = (s: string) => (s.trim() === "" ? null : Number(s));
 
 function AnalysisPage() {
@@ -109,14 +114,15 @@ function AnalysisPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Analisis PTN"
+        title="📊 Analisis PTN"
         desc="Rasionalisasi SNBP & SNBT: kenali posisi, susun pilihan, arahkan latihanmu."
       />
-      <div className="rounded-2xl border border-highlight/30 bg-highlight/10 p-4 text-sm text-primary">
-        <strong>Simulasi, bukan prediksi kelulusan.</strong> Persentase adalah indikator heuristik
-        Sobat PTN, bukan probabilitas statistik atau rumus resmi SNPMB. {CAMPUS_DISCLAIMER}
+      <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-sm text-sky-950">
+        <strong>ℹ️ Simulasi, bukan prediksi kelulusan.</strong> Persentase adalah indikator
+        heuristik Sobat PTN, bukan probabilitas statistik atau rumus resmi SNPMB.{" "}
+        {CAMPUS_DISCLAIMER}
       </div>
-      <Panel title="PTN & jurusan tujuan" desc="Pilihan ini dipakai oleh kedua tab analisis.">
+      <Panel title="🎯 PTN & jurusan tujuan" desc="Pilihan ini dipakai oleh kedua tab analisis.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="analysis-campus" className="text-sm font-semibold">
@@ -159,9 +165,14 @@ function AnalysisPage() {
             </Select>
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Estimasi rapor aman: {major?.rapor} · Estimasi skor aman SNBT: {major?.snbt}
-        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+            🧮 Estimasi rapor aman: {major?.rapor}
+          </span>
+          <span className="inline-flex items-center rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
+            📈 Estimasi skor aman SNBT: {major?.snbt}
+          </span>
+        </div>
       </Panel>
       <Tabs
         value={activeTab}
@@ -170,19 +181,24 @@ function AnalysisPage() {
         }
       >
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="snbp">Analisis SNBP</TabsTrigger>
-          <TabsTrigger value="snbt">Analisis SNBT</TabsTrigger>
+          <TabsTrigger value="snbp">🧮 Analisis SNBP</TabsTrigger>
+          <TabsTrigger value="snbt">📈 Analisis SNBT</TabsTrigger>
         </TabsList>
         <TabsContent value="snbp" className="mt-5 space-y-5">
           <div className="grid gap-5 xl:grid-cols-2">
-            <Panel title="Rapor & konteks sekolah">
+            <Panel title="📝 Rapor & konteks sekolah">
               <div className="space-y-4">
-                <div className="rounded-xl bg-accent p-3">
-                  <p className="text-xs text-muted-foreground">Rata-rata rapor dari SNBP Tracker</p>
-                  <p className="text-2xl font-extrabold text-primary" data-testid="analysis-rapor">
+                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4">
+                  <p className="text-xs font-semibold text-emerald-800">
+                    Rata-rata rapor dari SNBP Tracker
+                  </p>
+                  <p
+                    className="mt-0.5 text-3xl font-extrabold tabular-nums text-emerald-700"
+                    data-testid="analysis-rapor"
+                  >
                     {rapor ?? "—"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-emerald-900/75">
                     {data.isDemo
                       ? "Sumber: data contoh, bukan nilai pribadimu."
                       : "Sumber: nilai yang sudah kamu isi."}{" "}
@@ -191,9 +207,9 @@ function AnalysisPage() {
                   </p>
                   <Link
                     to="/snbp"
-                    className="mt-2 inline-block text-xs font-bold text-primary underline"
+                    className="mt-2 inline-block text-xs font-bold text-emerald-700 underline"
                   >
-                    Lengkapi rapor di tracker
+                    Lengkapi rapor di tracker →
                   </Link>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -300,25 +316,44 @@ function AnalysisPage() {
                 </div>
               </div>
             </Panel>
-            <Panel title="Hasil simulasi SNBP">
+            <Panel title="✨ Hasil simulasi SNBP">
               <div className="space-y-4" aria-live="polite">
                 {result ? (
                   <>
                     <div
                       className={cn(
-                        "rounded-2xl border p-5",
+                        "rounded-2xl border p-5 shadow-xs",
                         result.zone === "hijau"
-                          ? "border-success/30 bg-success/10"
+                          ? "border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50"
                           : result.zone === "aman"
-                            ? "border-highlight/30 bg-highlight/10"
-                            : "border-cta/60 bg-cta/15",
+                            ? "border-sky-300 bg-gradient-to-br from-sky-50 to-indigo-50"
+                            : "border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50",
                       )}
                     >
-                      <p className="text-sm font-bold text-primary" data-testid="snbp-zone">
-                        {ZONES[result.zone]}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold",
+                            result.zone === "hijau"
+                              ? "bg-emerald-200/80 text-emerald-900"
+                              : result.zone === "aman"
+                                ? "bg-sky-200/80 text-sky-900"
+                                : "bg-amber-200/80 text-amber-950",
+                          )}
+                        >
+                          <span aria-hidden="true">{ZONE_EMOJI[result.zone]}</span>
+                          <span data-testid="snbp-zone">{ZONES[result.zone]}</span>
+                        </span>
+                      </div>
                       <p
-                        className="mt-2 text-4xl font-extrabold text-primary"
+                        className={cn(
+                          "mt-3 text-5xl font-extrabold tabular-nums",
+                          result.zone === "hijau"
+                            ? "text-emerald-700"
+                            : result.zone === "aman"
+                              ? "text-indigo-700"
+                              : "text-amber-700",
+                        )}
                         data-testid="snbp-chance"
                       >
                         {result.chance}%
@@ -328,9 +363,10 @@ function AnalysisPage() {
                       </p>
                       <Progress
                         value={result.chance}
+                        className="h-3"
                         aria-label="Persentase peluang simulasi SNBP"
                       />
-                      <p className="mt-3 text-sm">
+                      <p className="mt-3 text-sm leading-relaxed">
                         {result.zone === "hijau"
                           ? "Profilmu kuat dalam simulasi. Tetap cek syarat eligible dan jaga konsistensi."
                           : result.zone === "aman"
@@ -340,20 +376,32 @@ function AnalysisPage() {
                     </div>
                     {order && (
                       <div className="space-y-3">
-                        <h3 className="font-bold">Saran urutan pilihan</h3>
+                        <h3 className="font-bold">🧭 Saran urutan pilihan</h3>
                         {[
                           { n: 1, o: order.first },
                           { n: 2, o: order.second },
                         ].map(({ n, o }) => (
-                          <div key={n} className="rounded-xl border border-border p-3">
-                            <p className="text-xs font-bold text-primary">Pilihan {n}</p>
-                            <p className="mt-1 font-semibold">
-                              {o?.label ?? "Belum ada alternatif di katalog"}
-                            </p>
-                            {o && (
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                {o.chance}% simulasi · {ZONES[o.zone]}
+                          <div
+                            key={n}
+                            className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-3.5"
+                          >
+                            <div className="min-w-0">
+                              <span className="inline-flex rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                                Pilihan {n}
+                              </span>
+                              <p className="mt-1 truncate font-bold text-foreground">
+                                {o?.label ?? "Belum ada alternatif di katalog"}
                               </p>
+                            </div>
+                            {o && (
+                              <div className="shrink-0 text-right">
+                                <p className="text-lg font-extrabold tabular-nums text-indigo-700">
+                                  {o.chance}%
+                                </p>
+                                <p className="text-[11px] font-semibold text-muted-foreground">
+                                  {ZONES[o.zone]}
+                                </p>
+                              </div>
                             )}
                           </div>
                         ))}
@@ -397,7 +445,7 @@ function AnalysisPage() {
         </TabsContent>
         <TabsContent value="snbt" className="mt-5">
           <Panel
-            title="Gap SNBT & prioritas latihan"
+            title="🎯 Gap SNBT & prioritas latihan"
             desc={
               latest
                 ? `${latest.name} · ${latest.date}${data.isDemo ? " · data contoh" : ""}`
@@ -407,47 +455,82 @@ function AnalysisPage() {
             {snbt ? (
               <div className="space-y-5">
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {[
-                    { label: "Skor TO terakhir", value: snbt.average },
-                    { label: "Estimasi skor aman", value: major?.snbt },
-                    {
-                      label: snbt.safe ? "Gap terpenuhi" : "Kurang ke target",
-                      value: `${snbt.gap} poin`,
-                    },
-                  ].map((s) => (
-                    <div key={s.label} className="rounded-xl bg-accent p-4">
-                      <p className="text-xs text-muted-foreground">{s.label}</p>
-                      <p className="mt-1 text-2xl font-extrabold text-primary">{s.value}</p>
-                    </div>
-                  ))}
+                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+                    <p className="text-xs font-semibold text-indigo-800">Skor TO terakhir</p>
+                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-indigo-700">
+                      {snbt.average}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-violet-100 bg-violet-50/70 p-4">
+                    <p className="text-xs font-semibold text-violet-800">Estimasi skor aman</p>
+                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-violet-700">
+                      {major?.snbt}
+                    </p>
+                  </div>
+                  <div
+                    className={cn(
+                      "rounded-2xl border p-4",
+                      snbt.safe
+                        ? "border-emerald-200 bg-emerald-50/80"
+                        : "border-rose-200 bg-rose-50/80",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "text-xs font-semibold",
+                        snbt.safe ? "text-emerald-800" : "text-rose-800",
+                      )}
+                    >
+                      {snbt.safe ? "✅ Gap terpenuhi" : "🚨 Kurang ke target"}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-1 text-3xl font-extrabold tabular-nums",
+                        snbt.safe ? "text-emerald-700" : "text-rose-700",
+                      )}
+                    >
+                      {snbt.gap} poin
+                    </p>
+                  </div>
                 </div>
                 <p className="text-sm font-semibold">
                   {snbt.safe
-                    ? "Skor rata-rata sudah mencapai estimasi. Jaga performa; hasil ini bukan jaminan kelulusan."
-                    : "Fokus naikkan skor secara bertahap. Gap = estimasi skor aman − rata-rata TO terakhir."}
+                    ? "🎉 Skor rata-rata sudah mencapai estimasi. Jaga performa; hasil ini bukan jaminan kelulusan."
+                    : "💪 Fokus naikkan skor secara bertahap. Gap = estimasi skor aman − rata-rata TO terakhir."}
                 </p>
-                <h3 className="font-bold">Subtes prioritas</h3>
+                <h3 className="font-bold">🔥 Subtes prioritas</h3>
                 {snbt.priorities.length ? (
                   <ul className="grid gap-3 md:grid-cols-3">
-                    {snbt.priorities.map((s) => (
-                      <li key={s.id} className="rounded-xl border border-border p-4">
-                        <p className="text-xs font-bold text-primary">
-                          {s.id} · {SUBTESTS[s.id].name}
-                        </p>
-                        <p className="mt-2 text-lg font-extrabold">
-                          {s.score}{" "}
-                          <span className="text-xs font-normal text-muted-foreground">/ 1000</span>
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Patokan latihan: naik {s.need} poin ke {major?.snbt}.
-                        </p>
-                        <p className="mt-3 text-xs leading-relaxed">{SUBTESTS[s.id].tip}</p>
-                      </li>
-                    ))}
+                    {snbt.priorities.map((s) => {
+                      const pct = Math.min(100, Math.round((s.score / (major?.snbt || 1000)) * 100));
+                      return (
+                        <li
+                          key={s.id}
+                          className="rounded-2xl border border-rose-100 bg-rose-50/30 p-4"
+                        >
+                          <p className="text-xs font-bold text-rose-700">
+                            {s.id} · {SUBTESTS[s.id].name}
+                          </p>
+                          <p className="mt-2 text-2xl font-extrabold tabular-nums text-foreground">
+                            {s.score}{" "}
+                            <span className="text-xs font-normal text-muted-foreground">
+                              / 1000
+                            </span>
+                          </p>
+                          <Progress value={pct} className="mt-2 h-2" />
+                          <p className="mt-2 text-xs font-semibold text-rose-700">
+                            Patokan latihan: naik {s.need} poin ke {major?.snbt}.
+                          </p>
+                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                            {SUBTESTS[s.id].tip}
+                          </p>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className="text-sm">
-                    Semua subtes mencapai patokan latihan. Pertahankan konsistensi dan latihan
+                  <p className="text-sm text-emerald-700 font-semibold">
+                    ✅ Semua subtes mencapai patokan latihan. Pertahankan konsistensi dan latihan
                     berwaktu.
                   </p>
                 )}
@@ -456,7 +539,7 @@ function AnalysisPage() {
                   adalah rata-rata keseluruhan, bukan syarat minimum tiap subtes.
                 </p>
                 <Link to="/snbt" className="inline-block text-sm font-bold text-primary underline">
-                  Kelola tryout di SNBT Tracker
+                  Kelola tryout di SNBT Tracker →
                 </Link>
               </div>
             ) : (
