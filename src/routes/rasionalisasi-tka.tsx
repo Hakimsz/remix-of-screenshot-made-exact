@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { EmptyState, PageHeader, Panel } from "@/components/page-bits";
 import { TkaPracticeCTA } from "@/components/skuling";
 import { Button } from "@/components/ui/button";
@@ -58,19 +69,27 @@ function TkaValidationPage() {
   const completeSemesters = semesterAverages(data.subjects).every((value) => value !== null);
   const validScore = (text: string) =>
     text !== "" && Number.isFinite(Number(text)) && Number(text) >= 0 && Number(text) <= 100;
+
+  const compareData = result
+    ? [
+        { name: "Rata-rata Rapor", nilai: Number(rapor), color: "#10B981" },
+        { name: "Skor TKA", nilai: Number(tka), color: "#0EA5E9" },
+      ]
+    : [];
+
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Rasionalisasi TKA & Rapor"
+        title="📐 Rasionalisasi TKA & Rapor"
         desc="Bandingkan nilai, temukan prioritas belajar, dan susun strategi yang realistis."
       />
-      <div className="rounded-2xl border border-highlight/30 bg-highlight/10 p-4 text-sm text-primary">
-        <strong>Simulasi belajar, bukan validasi resmi.</strong> Rapor dan TKA mengukur hal berbeda.
-        Label di bawah bukan bukti inflasi nilai, rumus SNPMB, atau prediksi kelulusan.
+      <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-sm text-sky-950">
+        <strong>ℹ️ Simulasi belajar, bukan validasi resmi.</strong> Rapor dan TKA mengukur hal
+        berbeda. Label di bawah bukan bukti inflasi nilai, rumus SNPMB, atau prediksi kelulusan.
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel
-          title="Nilai & konteks sekolah"
+          title="📝 Nilai & konteks sekolah"
           desc="Gunakan nilai sebenarnya atau estimasi untuk latihan."
         >
           <div className="space-y-5">
@@ -172,7 +191,7 @@ function TkaValidationPage() {
             </div>
           </div>
         </Panel>
-        <Panel title="Indikator simulasi" desc="Evaluasi keselarasan nilai, bukan peluang lolos.">
+        <Panel title="📊 Indikator simulasi" desc="Evaluasi keselarasan nilai, bukan peluang lolos.">
           <div className="space-y-4" aria-live="polite" aria-atomic="true">
             {result ? (
               <>
@@ -181,38 +200,52 @@ function TkaValidationPage() {
                     <div
                       key={level}
                       className={cn(
-                        "h-2 rounded-full bg-muted",
+                        "h-2.5 rounded-full bg-muted transition-colors",
                         status === level &&
                           (level === "strong"
-                            ? "bg-success"
+                            ? "bg-emerald-500"
                             : level === "caution"
-                              ? "bg-cta"
-                              : "bg-destructive"),
+                              ? "bg-amber-400"
+                              : "bg-rose-500"),
                       )}
                     />
                   ))}
                 </div>
                 <div
                   className={cn(
-                    "rounded-2xl border p-5",
+                    "rounded-2xl border p-5 shadow-xs",
                     status === "strong"
-                      ? "border-success/30 bg-success/10"
+                      ? "border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50"
                       : status === "caution"
-                        ? "border-cta/60 bg-cta/15"
-                        : "border-destructive/30 bg-destructive/10",
+                        ? "border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50"
+                        : "border-rose-300 bg-gradient-to-br from-rose-50 to-red-50",
                   )}
                 >
-                  <p className="text-lg font-extrabold text-primary" data-testid="tka-status">
-                    {status === "strong"
-                      ? "Tervalidasi Kuat"
-                      : status === "caution"
-                        ? "Perlu Waspada Inflasi Nilai"
-                        : "Risiko Tinggi"}
+                  <p className="flex items-center gap-2 text-lg font-extrabold">
+                    <span aria-hidden="true">
+                      {status === "strong" ? "✅" : status === "caution" ? "⚠️" : "🚨"}
+                    </span>
+                    <span
+                      data-testid="tka-status"
+                      className={cn(
+                        status === "strong"
+                          ? "text-emerald-800"
+                          : status === "caution"
+                            ? "text-amber-900"
+                            : "text-rose-800",
+                      )}
+                    >
+                      {status === "strong"
+                        ? "Tervalidasi Kuat"
+                        : status === "caution"
+                          ? "Perlu Waspada Inflasi Nilai"
+                          : "Risiko Tinggi"}
+                    </span>
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Label heuristik simulasi, bukan kesimpulan tentang sekolahmu.
                   </p>
-                  <p className="mt-4 text-sm leading-relaxed">
+                  <p className="mt-3 text-sm leading-relaxed">
                     {status === "strong"
                       ? "Nilai relatif selaras dalam simulasi ini. Jaga konsistensi rapor, lanjutkan latihan TKA berwaktu, dan evaluasi kesalahan setiap tryout SNBT."
                       : status === "caution"
@@ -220,14 +253,67 @@ function TkaValidationPage() {
                         : "Selisih cukup besar dalam simulasi ini. Prioritaskan pemahaman konsep dan latihan bertahap, diskusikan evaluasi rapor dengan guru, serta siapkan jalur SNBT tanpa menyerah pada SNBP."}
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-muted p-3">
-                    <p className="text-xs text-muted-foreground">Selisih rapor − TKA</p>
-                    <p className="mt-1 text-xl font-extrabold text-primary">{result.gap} poin</p>
+
+                {/* Grafik Perbandingan Rapor vs TKA */}
+                <div className="rounded-2xl border border-border bg-white p-3">
+                  <p className="mb-2 text-xs font-bold text-muted-foreground">
+                    Perbandingan Nilai Rapor vs Skor TKA
+                  </p>
+                  <div className="h-40">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={compareData}
+                        margin={{ top: 18, right: 16, left: -18, bottom: 0 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="var(--border)"
+                          strokeOpacity={0.5}
+                          vertical={false}
+                        />
+                        <XAxis
+                          dataKey="name"
+                          tick={{ fontSize: 12, fontWeight: 600 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          tick={{ fontSize: 11 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip contentStyle={{ borderRadius: 12, borderColor: "var(--border)" }} />
+                        <Bar
+                          isAnimationActive={false}
+                          dataKey="nilai"
+                          radius={[8, 8, 0, 0]}
+                          barSize={48}
+                        >
+                          {compareData.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                          <LabelList
+                            dataKey="nilai"
+                            position="top"
+                            style={{ fontSize: 12, fontWeight: 800, fill: "var(--foreground)" }}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
-                  <div className="rounded-xl bg-muted p-3">
-                    <p className="text-xs text-muted-foreground">Selisih disesuaikan</p>
-                    <p className="mt-1 text-xl font-extrabold text-primary">
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-3.5">
+                    <p className="text-xs font-semibold text-sky-800">Selisih rapor − TKA</p>
+                    <p className="mt-1 text-2xl font-extrabold tabular-nums text-sky-700">
+                      {result.gap} poin
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3.5">
+                    <p className="text-xs font-semibold text-indigo-800">Selisih disesuaikan</p>
+                    <p className="mt-1 text-2xl font-extrabold tabular-nums text-indigo-700">
                       {result.adjustedGap} poin
                     </p>
                   </div>
