@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { NotebookPen, Plus, Star, Trash2 } from "lucide-react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -42,6 +42,27 @@ export const Route = createFileRoute("/snbp")({
   }),
   component: SnbpPage,
 });
+
+function SnbpTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value?: number }>;
+  label?: string;
+}) {
+  if (!active || !payload?.length || payload[0]?.value == null) return null;
+  return (
+    <div className="rounded-xl border border-emerald-200 bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-base font-extrabold tabular-nums text-emerald-700">
+        <span className="size-2 rounded-full bg-emerald-500" />
+        {fmt(payload[0].value, 1)}
+      </p>
+    </div>
+  );
+}
 
 function SnbpPage() {
   const { data, update } = useStore();
@@ -85,7 +106,7 @@ function SnbpPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="SNBP Tracker"
+        title="🧮 SNBP Tracker"
         desc="Nilai rapor semester 1–5. Semua rata-rata dihitung otomatis."
       />
 
@@ -100,48 +121,83 @@ function SnbpPage() {
         />
       </div>
 
-      <Panel title="Tren nilai rapor" desc="Rata-rata semua mapel per semester.">
+      <Panel
+        title="📈 Tren nilai rapor"
+        desc={
+          target
+            ? `Rata-rata semua mapel per semester. Garis putus-putus = target aman ${target.rapor}.`
+            : "Rata-rata semua mapel per semester."
+        }
+      >
         {filled.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             Isi nilai dulu untuk melihat grafik.
           </p>
         ) : (
-          <div className="h-60">
+          <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
+              <AreaChart data={chartData} margin={{ top: 14, right: 16, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="snbpAreaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeOpacity={0.6}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fontWeight: 600 }}
+                  stroke="var(--muted-foreground)"
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   domain={[60, 100]}
                   tick={{ fontSize: 11 }}
                   stroke="var(--muted-foreground)"
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 12, borderColor: "var(--border)" }} />
+                <Tooltip content={<SnbpTooltip />} />
                 {target ? (
                   <ReferenceLine
                     y={target.rapor}
-                    stroke="var(--cta)"
+                    stroke="#F59E0B"
                     strokeWidth={2}
                     strokeDasharray="6 4"
+                    label={{
+                      value: `Target ${target.rapor}`,
+                      position: "insideTopRight",
+                      fill: "#B45309",
+                      fontSize: 11,
+                      fontWeight: 700,
+                    }}
                   />
                 ) : null}
-                <Line
+                <Area
                   isAnimationActive={false}
                   type="monotone"
                   dataKey="rata"
                   name="Rata-rata"
-                  stroke="var(--primary)"
+                  stroke="#059669"
                   strokeWidth={3}
-                  dot={{ r: 5 }}
+                  fill="url(#snbpAreaFill)"
+                  dot={{ r: 5, fill: "#10B981", stroke: "#FFFFFF", strokeWidth: 2.5 }}
+                  activeDot={{ r: 7, fill: "#059669", stroke: "#FFFFFF", strokeWidth: 2.5 }}
                   connectNulls
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
       </Panel>
 
-      <Panel title="Nilai per mata pelajaran" desc="Tandai bintang untuk mapel pendukung jurusan.">
+      <Panel title="📚 Nilai per mata pelajaran" desc="Tandai bintang untuk mapel pendukung jurusan.">
         <form
           className="mb-4 flex gap-2"
           onSubmit={(e) => {
@@ -228,17 +284,19 @@ function SnbpPage() {
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-primary/30 bg-accent/60">
-                    <td className="rounded-l-xl py-2.5 pl-3 font-bold">Rata-rata semester</td>
+                  <tr className="border-t-2 border-emerald-500/30 bg-emerald-50/70">
+                    <td className="rounded-l-xl py-2.5 pl-3 font-bold text-emerald-950">
+                      Rata-rata semester
+                    </td>
                     {SEMESTERS.map((sem, i) => (
                       <td
                         key={sem}
-                        className="py-2.5 text-center font-bold tabular-nums text-primary"
+                        className="py-2.5 text-center font-bold tabular-nums text-emerald-700"
                       >
                         {fmt(semAvg[i] ?? null, 1)}
                       </td>
                     ))}
-                    <td className="py-2.5 text-center font-extrabold tabular-nums text-primary">
+                    <td className="py-2.5 text-center font-extrabold tabular-nums text-emerald-800">
                       {fmt(overall, 1)}
                     </td>
                     <td className="rounded-r-xl" />
@@ -263,7 +321,7 @@ function SnbpPage() {
                     className={cn(
                       "rounded-full py-1.5 text-xs font-bold",
                       semester === i
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-emerald-600 text-white shadow-xs"
                         : "text-muted-foreground",
                     )}
                   >
@@ -305,9 +363,11 @@ function SnbpPage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex items-center justify-between rounded-2xl bg-accent px-4 py-3">
-                <span className="text-sm font-bold">Rata-rata Sem {semester + 1}</span>
-                <span className="text-xl font-extrabold tabular-nums text-primary">
+              <div className="mt-3 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                <span className="text-sm font-bold text-emerald-950">
+                  Rata-rata Sem {semester + 1}
+                </span>
+                <span className="text-xl font-extrabold tabular-nums text-emerald-700">
                   {fmt(semAvg[semester] ?? null, 1)}
                 </span>
               </div>
@@ -331,11 +391,16 @@ function Stat({
   tone?: "up" | "down" | undefined;
 }) {
   return (
-    <div className={cn("card-surface p-4", accent && "bg-primary text-primary-foreground")}>
+    <div
+      className={cn(
+        "card-surface p-4",
+        accent && "border-emerald-500/30 bg-gradient-to-br from-emerald-500 to-teal-600 text-white",
+      )}
+    >
       <p
         className={cn(
           "text-xs font-semibold",
-          accent ? "text-primary-foreground/80" : "text-muted-foreground",
+          accent ? "text-emerald-50/90" : "text-muted-foreground",
         )}
       >
         {label}
@@ -343,8 +408,8 @@ function Stat({
       <p
         className={cn(
           "mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl",
-          tone === "up" && "text-success",
-          tone === "down" && "text-destructive",
+          tone === "up" && "text-emerald-600",
+          tone === "down" && "text-rose-600",
         )}
       >
         {value}
@@ -380,7 +445,7 @@ function SubjectName({
       <div className="min-w-0">
         <p className="truncate font-semibold">{name}</p>
         {pendukung ? (
-          <p className="text-[11px] font-semibold text-primary">Pendukung jurusan</p>
+          <p className="text-[11px] font-semibold text-emerald-700">Pendukung jurusan</p>
         ) : null}
       </div>
     </div>
