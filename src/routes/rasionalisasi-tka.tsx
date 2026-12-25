@@ -326,17 +326,6 @@ function TkaValidationPage() {
                 desc="Isi rapor dan skor TKA skala 0–100. Hasil akan muncul otomatis."
               />
             )}
-            <div className="rounded-xl border border-border p-3 text-xs leading-relaxed text-muted-foreground">
-              <p className="mb-1 font-bold text-foreground">Rumus simulasi terbuka</p>
-              <p>
-                Selisih disesuaikan = maks(0, rapor − TKA) + penyesuaian keketatan (rendah 0, sedang
-                3, tinggi 5), dibulatkan 1 desimal.
-              </p>
-              <p className="mt-2">
-                ≤5: Tervalidasi Kuat · &gt;5–15: Perlu Waspada Inflasi Nilai · &gt;15: Risiko
-                Tinggi. Batas ini adalah asumsi latihan Sobat PTN, bukan standar resmi TKA.
-              </p>
-            </div>
           </div>
         </Panel>
       </div>
