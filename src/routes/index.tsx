@@ -12,9 +12,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -77,6 +77,27 @@ export const Route = createFileRoute("/")({
 
 const EXAM_KEYS: ExamKey[] = ["snbp", "snbt", "tka"];
 
+function DashboardTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value?: number }>;
+  label?: string;
+}) {
+  if (!active || !payload?.length || payload[0]?.value == null) return null;
+  return (
+    <div className="rounded-xl border border-indigo-200 bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-base font-extrabold tabular-nums text-indigo-700">
+        <span className="size-2 rounded-full bg-indigo-500" />
+        {payload[0].value}
+      </p>
+    </div>
+  );
+}
+
 function Dashboard() {
   const { data, update, replace } = useStore();
   const now = useNow();
@@ -110,9 +131,9 @@ function Dashboard() {
   return (
     <div className="space-y-5">
       {data.isDemo ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-highlight/50 bg-highlight/15 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="min-w-0 text-sm text-foreground">
-            <Sparkles className="mr-1.5 inline size-4 text-primary" />
+            <Sparkles className="mr-1.5 inline size-4 text-indigo-600" />
             Kamu sedang melihat <strong>data contoh</strong>. Hapus dengan satu klik lalu isi datamu
             sendiri.
           </p>
@@ -130,7 +151,7 @@ function Dashboard() {
             <Button
               size="sm"
               variant="outline"
-              className="rounded-full"
+              className="rounded-full bg-white"
               onClick={() => update((d) => ({ ...d, isDemo: false }))}
             >
               Pakai data ini
@@ -139,17 +160,19 @@ function Dashboard() {
         </div>
       ) : null}
 
-      <section className="bg-hero relative overflow-hidden rounded-2xl p-5 text-primary-foreground sm:p-7">
-        <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-highlight/25" />
-        <div className="pointer-events-none absolute -bottom-24 right-24 size-48 rounded-full bg-cta/20" />
-        <Mascot className="pointer-events-none absolute -bottom-8 right-4 hidden h-44 sm:block lg:right-8 lg:h-48" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:pr-32 lg:pr-40">
+      <section className="bg-hero relative overflow-hidden rounded-2xl p-5 text-primary-foreground shadow-lg sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-sky-400/20 blur-xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-24 size-48 rounded-full bg-amber-300/20 blur-xl" />
+        <Mascot className="pointer-events-none absolute right-5 top-1/2 hidden h-28 -translate-y-1/2 sm:inline-flex lg:right-8 lg:h-32" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:pr-36 lg:pr-44">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-highlight">Target utama kamu</p>
+            <p className="text-sm font-semibold text-sky-200">🎯 Target utama kamu</p>
             {target ? (
               <>
                 <h1 className="mt-1 text-2xl font-extrabold sm:text-4xl">{target.campus}</h1>
-                <p className="mt-1 text-base font-semibold text-cta sm:text-lg">{target.major}</p>
+                <p className="mt-1 text-base font-semibold text-amber-300 sm:text-lg">
+                  {target.major}
+                </p>
               </>
             ) : (
               <>
@@ -165,7 +188,7 @@ function Dashboard() {
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button
               variant="cta"
-              className="rounded-full"
+              className="rounded-full shadow-sm"
               onClick={() => setShareOpen(true)}
               disabled={!target}
             >
@@ -182,7 +205,7 @@ function Dashboard() {
 
       <section aria-label="Countdown ujian">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold sm:text-lg">Countdown ujian</h2>
+          <h2 className="text-base font-bold sm:text-lg">⏳ Countdown ujian</h2>
           <Button
             variant="ghost"
             size="sm"
@@ -199,7 +222,9 @@ function Dashboard() {
           {exams.map((e, i) => (
             <div key={e.key} className="card-surface relative overflow-hidden p-4">
               <div
-                className={`absolute inset-y-0 left-0 w-1.5 ${i === 0 ? "bg-primary" : i === 1 ? "bg-cta" : "bg-highlight"}`}
+                className={`absolute inset-y-0 left-0 w-1.5 ${
+                  i === 0 ? "bg-emerald-500" : i === 1 ? "bg-indigo-600" : "bg-sky-500"
+                }`}
               />
               <div className="flex items-center justify-between pl-2">
                 <span className="text-sm font-bold text-primary">{e.label}</span>
@@ -228,15 +253,19 @@ function Dashboard() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Cek gap skor" desc="Posisimu sekarang dibanding estimasi aman kampus impian.">
+        <Panel title="📊 Cek gap skor" desc="Posisimu sekarang dibanding estimasi aman kampus impian.">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-muted p-3">
-              <p className="text-xs font-semibold text-muted-foreground">Rata-rata rapor</p>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{fmt(rapor, 1)}</p>
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3">
+              <p className="text-xs font-semibold text-emerald-800">Rata-rata rapor</p>
+              <p className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-700">
+                {fmt(rapor, 1)}
+              </p>
             </div>
-            <div className="rounded-2xl bg-muted p-3">
-              <p className="text-xs font-semibold text-muted-foreground">Skor TO terakhir</p>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{fmt(lastScore)}</p>
+            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
+              <p className="text-xs font-semibold text-indigo-800">Skor TO terakhir</p>
+              <p className="mt-1 text-2xl font-extrabold tabular-nums text-indigo-700">
+                {fmt(lastScore)}
+              </p>
             </div>
           </div>
 
@@ -281,7 +310,7 @@ function Dashboard() {
         </Panel>
 
         <Panel
-          title="Subtes terlemah"
+          title="🚨 Subtes terlemah"
           desc="Dihitung otomatis dari rata-rata seluruh riwayat tryout."
         >
           {weak.length === 0 ? (
@@ -300,13 +329,16 @@ function Dashboard() {
           ) : (
             <div className="space-y-3">
               {weak.map((w) => (
-                <div key={w.id} className="rounded-2xl border border-border p-3">
+                <div
+                  key={w.id}
+                  className="rounded-2xl border border-rose-100 bg-rose-50/35 p-3"
+                >
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                     <p className="flex min-w-0 items-center gap-2 font-bold">
                       <SubtestBadge id={w.id} />
                       <span className="truncate">{SUBTESTS[w.id].name}</span>
                     </p>
-                    <span className="shrink-0 text-lg font-extrabold tabular-nums text-destructive">
+                    <span className="shrink-0 text-lg font-extrabold tabular-nums text-rose-600">
                       {w.avg}
                     </span>
                   </div>
@@ -314,7 +346,7 @@ function Dashboard() {
                 </div>
               ))}
               {weak[0] ? (
-                <div className="rounded-2xl border border-cta/60 bg-cta/15 p-3">
+                <div className="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-3.5">
                   <p className="text-sm leading-relaxed">
                     {target && weak[0].avg < target.snbt ? (
                       <>
@@ -346,10 +378,10 @@ function Dashboard() {
       </div>
 
       <Panel
-        title="Progres skor tryout"
+        title="📈 Progres skor tryout"
         desc={
           target
-            ? `Garis kuning = estimasi aman ${target.campus} (${target.snbt}).`
+            ? `Garis oranye = estimasi aman ${target.campus} (${target.snbt}).`
             : "Rata-rata 7 subtes tiap tryout."
         }
         action={
@@ -365,35 +397,63 @@ function Dashboard() {
             Grafik muncul setelah kamu mengisi tryout.
           </p>
         ) : (
-          <div className="h-56">
+          <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
+              <AreaChart data={chartData} margin={{ top: 14, right: 16, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="dashAreaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeOpacity={0.6}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 11, fontWeight: 600 }}
+                  stroke="var(--muted-foreground)"
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   domain={[0, 1000]}
                   tick={{ fontSize: 11 }}
                   stroke="var(--muted-foreground)"
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 12, borderColor: "var(--border)" }} />
+                <Tooltip content={<DashboardTooltip />} />
                 {target ? (
                   <ReferenceLine
                     y={target.snbt}
-                    stroke="var(--cta)"
+                    stroke="#F59E0B"
                     strokeWidth={2}
                     strokeDasharray="6 4"
+                    label={{
+                      value: `Target ${target.snbt}`,
+                      position: "insideTopRight",
+                      fill: "#B45309",
+                      fontSize: 11,
+                      fontWeight: 700,
+                    }}
                   />
                 ) : null}
-                <Line
+                <Area
                   isAnimationActive={false}
                   type="monotone"
                   dataKey="skor"
                   name="Skor TO"
-                  stroke="var(--primary)"
+                  stroke="#4F46E5"
                   strokeWidth={3}
-                  dot={{ r: 5 }}
+                  fill="url(#dashAreaFill)"
+                  dot={{ r: 5, fill: "#6366F1", stroke: "#FFFFFF", strokeWidth: 2.5 }}
+                  activeDot={{ r: 7, fill: "#4F46E5", stroke: "#FFFFFF", strokeWidth: 2.5 }}
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
@@ -440,10 +500,14 @@ function GapRow({
   return (
     <div>
       <div className="mb-1.5 flex items-start gap-2">
-        <span className="mt-0.5 shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+        <span
+          className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${
+            label === "SNBP" ? "bg-emerald-600" : "bg-indigo-600"
+          }`}
+        >
           {label}
         </span>
-        <p className={`min-w-0 text-sm font-semibold ${safe ? "text-success" : "text-foreground"}`}>
+        <p className={`min-w-0 text-sm font-semibold ${safe ? "text-emerald-700" : "text-foreground"}`}>
           {text}
         </p>
       </div>
