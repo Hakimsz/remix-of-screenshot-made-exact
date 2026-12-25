@@ -24,3 +24,9 @@
 - [x] Tautan Tryout UTBK Mini di sidebar dan menu Semua Fitur (badge GRATIS)
 - [x] Maskot: logo header/sidebar, hero dashboard, kartu Skuling, layar pembuka tryout
 - [x] Uji di browser desktop/mobile; simpan perubahan
+
+## Upgrade tahap 4
+- [x] Jadwal Seleksi PTN: timeline SNBP/SNBT/TKA/Mandiri, filter jalur, badge status
+- [x] Artikel & Info: filter tag, tampilan baca, artikel unggulan review Skuling
+- [x] Program Intensif & Voucher Skuling: keuntungan, gratis vs pro, 3 langkah, salin kode
+- [x] Rapikan menu Semua Fitur dan sidebar; tes route baru

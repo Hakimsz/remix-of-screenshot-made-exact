@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
+  CalendarDays,
   Compass,
   CalendarClock,
   ClipboardCheck,
@@ -10,10 +11,13 @@ import {
   GraduationCap,
   LayoutDashboard,
   LayoutGrid,
+  Newspaper,
   NotebookPen,
+  Scale,
   School,
   Settings,
   TicketPercent,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,31 +32,9 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { SKULING_URL } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const FEATURES = [
-  {
-    to: "/tryout-mini",
-    title: "Tryout UTBK Mini",
-    desc: "Simulasi 7 subtes dalam 10 menit.",
-    badge: "GRATIS",
-    icon: ClipboardCheck,
-  },
-  {
-    to: "/analisis-ptn",
-    title: "Analisis PTN",
-    desc: "Rasionalisasi SNBP & gap SNBT.",
-    badge: "BARU",
-    icon: ChartNoAxesCombined,
-  },
-  {
-    to: "/minat-jurusan",
-    title: "Tes Minat Jurusan",
-    desc: "Temukan minat & jurusan yang cocok.",
-    badge: "BARU",
-    icon: Compass,
-  },
   {
     to: "/",
     title: "Dashboard",
@@ -79,21 +61,42 @@ const FEATURES = [
     title: "SNBT Tracker",
     desc: "Evaluasi skor dan subtes tryout.",
     badge: "POPULER",
+    icon: TrendingUp,
+  },
+  {
+    to: "/tryout-mini",
+    title: "Tryout UTBK Mini",
+    desc: "Simulasi 7 subtes dalam 10 menit.",
+    badge: "GRATIS",
+    icon: ClipboardCheck,
+  },
+  {
+    to: "/analisis-ptn",
+    title: "Analisis PTN",
+    desc: "Rasionalisasi SNBP & gap SNBT.",
+    badge: "GRATIS",
     icon: ChartNoAxesCombined,
+  },
+  {
+    to: "/minat-jurusan",
+    title: "Tes Minat Jurusan",
+    desc: "Temukan minat & jurusan yang cocok.",
+    badge: "GRATIS",
+    icon: Compass,
   },
   {
     to: "/kuota-sekolah",
     title: "Cek Kuota Sekolah",
     desc: "Simulasikan peringkat eligible SNBP.",
-    badge: "BARU",
+    badge: "GRATIS",
     icon: School,
   },
   {
     to: "/rasionalisasi-tka",
     title: "Rasionalisasi TKA & Rapor",
     desc: "Bandingkan rapor dengan skor TKA.",
-    badge: "BARU",
-    icon: GraduationCap,
+    badge: "GRATIS",
+    icon: Scale,
   },
   {
     to: "/materi",
@@ -108,6 +111,20 @@ const FEATURES = [
     desc: "Atur waktu dan sesi belajar fokus.",
     badge: "GRATIS",
     icon: CalendarClock,
+  },
+  {
+    to: "/jadwal-seleksi",
+    title: "Jadwal Seleksi PTN",
+    desc: "Tanggal penting SNBP, SNBT, TKA, Mandiri.",
+    badge: "BARU",
+    icon: CalendarDays,
+  },
+  {
+    to: "/artikel-info",
+    title: "Artikel & Info",
+    desc: "Kabar SNPMB, TKA, SNBP, SNBT, OSN.",
+    badge: "BARU",
+    icon: Newspaper,
   },
   {
     to: "/pengaturan",
@@ -159,12 +176,10 @@ export function FeatureMenu() {
           </span>
         </Link>
       ))}
-      <a
-        href={SKULING_URL}
-        target="_blank"
-        rel="noopener noreferrer"
+      <Link
+        to="/program-skuling"
         onClick={() => setOpen(false)}
-        className="flex min-w-0 flex-col gap-2 rounded-xl border border-cta/60 bg-cta/15 p-3 sm:flex-row"
+        className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-cta/60 bg-cta/15 p-3 transition-colors hover:bg-cta/25 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-cta/30 text-primary">
           <TicketPercent className="size-4" />
@@ -173,12 +188,14 @@ export function FeatureMenu() {
           <span className="mb-1 inline-flex rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-primary">
             PROMO 10%
           </span>
-          <span className="block text-xs font-bold sm:text-sm">Tryout Skuling ↗</span>
+          <span className="block text-xs font-bold sm:text-sm">
+            Program Intensif & Voucher Skuling
+          </span>
           <span className="mt-1 block truncate text-[11px] text-muted-foreground sm:text-xs">
-            Latihan dengan kode SKL-GASAMBIS.
+            Tryout IRT, bank soal HOTS, kode SKL-GASAMBIS.
           </span>
         </span>
-      </a>
+      </Link>
     </nav>
   );
   if (mobile)
@@ -211,7 +228,7 @@ export function FeatureMenu() {
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-[620px] max-w-[calc(100vw-2rem)] rounded-2xl bg-card p-4 text-card-foreground"
+        className="max-h-(--radix-popover-content-available-height) w-[620px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl bg-card p-4 text-card-foreground"
         aria-label="Semua Fitur"
       >
         <h2 className="font-extrabold">Jelajahi Semua Fitur</h2>

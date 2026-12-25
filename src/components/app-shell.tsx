@@ -2,16 +2,22 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
+  CalendarDays,
   ChartNoAxesCombined,
   Compass,
   CalendarClock,
   ClipboardCheck,
   GraduationCap,
   LayoutDashboard,
+  Newspaper,
   NotebookPen,
+  Scale,
+  School,
   Settings,
+  TicketPercent,
   Timer,
   TrendingUp,
+  type LucideIcon,
 } from "lucide-react";
 
 import { MascotAvatar } from "@/components/mascot";
@@ -21,12 +27,7 @@ import { formatClock, usePomodoro } from "@/lib/pomodoro";
 import { useStore } from "@/lib/store";
 import { BRAND_HANDLE } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const EXTRA_NAV = [
-  { to: "/tryout-mini", label: "Tryout UTBK Mini", icon: ClipboardCheck, badge: "GRATIS" },
-  { to: "/analisis-ptn", label: "Analisis PTN", icon: ChartNoAxesCombined },
-  { to: "/minat-jurusan", label: "Tes Minat Jurusan", icon: Compass },
-] as const;
+import type { FileRouteTypes } from "@/routeTree.gen";
 
 const NAV = [
   { to: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard },
@@ -36,6 +37,35 @@ const NAV = [
   { to: "/materi", label: "Materi & Cheat-Sheet", short: "Materi", icon: BookOpen },
   { to: "/jadwal", label: "Jadwal & Pomodoro", short: "Jadwal", icon: CalendarClock },
 ] as const;
+
+type NavItem = {
+  to: FileRouteTypes["to"];
+  label: string;
+  icon: LucideIcon;
+  badge?: string;
+};
+
+const NAV_GROUPS: { label: string; items: readonly NavItem[] }[] = [
+  { label: "Belajar", items: NAV },
+  {
+    label: "Alat & Simulasi",
+    items: [
+      { to: "/tryout-mini", label: "Tryout UTBK Mini", icon: ClipboardCheck, badge: "GRATIS" },
+      { to: "/analisis-ptn", label: "Analisis PTN", icon: ChartNoAxesCombined },
+      { to: "/minat-jurusan", label: "Tes Minat Jurusan", icon: Compass },
+      { to: "/kuota-sekolah", label: "Cek Kuota Sekolah", icon: School },
+      { to: "/rasionalisasi-tka", label: "Rasionalisasi TKA", icon: Scale },
+    ],
+  },
+  {
+    label: "Info & Program",
+    items: [
+      { to: "/jadwal-seleksi", label: "Jadwal Seleksi PTN", icon: CalendarDays },
+      { to: "/artikel-info", label: "Artikel & Info", icon: Newspaper },
+      { to: "/program-skuling", label: "Program Skuling", icon: TicketPercent, badge: "-10%" },
+    ],
+  },
+];
 
 export function Logo({ className }: { className?: string }) {
   return <MascotAvatar className={className} />;
@@ -82,24 +112,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p className="text-xs text-sidebar-foreground/70">All-in-One Study OS</p>
           </div>
         </Link>
-        <nav className="mt-6 flex flex-1 flex-col gap-1" aria-label="Menu utama">
-          {[...NAV, ...EXTRA_NAV].map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: true, includeSearch: false }}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors"
-              activeProps={{ className: "bg-sidebar-primary text-sidebar-primary-foreground" }}
-              inactiveProps={{ className: "text-sidebar-foreground/85 hover:bg-sidebar-accent" }}
-            >
-              <item.icon className="size-5 shrink-0" />
-              <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
-              {"badge" in item ? (
-                <span className="-ml-2 shrink-0 rounded-full bg-cta px-1 py-0.5 text-[8px] font-extrabold text-cta-foreground">
-                  {item.badge}
-                </span>
-              ) : null}
-            </Link>
+        <nav className="mt-4 flex flex-1 flex-col" aria-label="Menu utama">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="mb-3">
+              <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">
+                {group.label}
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    activeOptions={{ exact: true, includeSearch: false }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors"
+                    activeProps={{
+                      className: "bg-sidebar-primary text-sidebar-primary-foreground",
+                    }}
+                    inactiveProps={{
+                      className: "text-sidebar-foreground/85 hover:bg-sidebar-accent",
+                    }}
+                  >
+                    <item.icon className="size-5 shrink-0" />
+                    <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
+                    {item.badge ? (
+                      <span className="-ml-2 shrink-0 rounded-full bg-cta px-1 py-0.5 text-[8px] font-extrabold text-cta-foreground">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
         <Link

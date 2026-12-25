@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalisisPtnRouteImport } from './routes/analisis-ptn'
+import { Route as ArtikelInfoRouteImport } from './routes/artikel-info'
 import { Route as JadwalRouteImport } from './routes/jadwal'
+import { Route as JadwalSeleksiRouteImport } from './routes/jadwal-seleksi'
 import { Route as KuotaSekolahRouteImport } from './routes/kuota-sekolah'
 import { Route as MateriRouteImport } from './routes/materi'
 import { Route as MinatJurusanRouteImport } from './routes/minat-jurusan'
 import { Route as PengaturanRouteImport } from './routes/pengaturan'
+import { Route as ProgramSkulingRouteImport } from './routes/program-skuling'
 import { Route as RasionalisasiTkaRouteImport } from './routes/rasionalisasi-tka'
 import { Route as SnbpRouteImport } from './routes/snbp'
 import { Route as SnbtRouteImport } from './routes/snbt'
@@ -32,9 +35,19 @@ const AnalisisPtnRoute = AnalisisPtnRouteImport.update({
   path: '/analisis-ptn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtikelInfoRoute = ArtikelInfoRouteImport.update({
+  id: '/artikel-info',
+  path: '/artikel-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JadwalRoute = JadwalRouteImport.update({
   id: '/jadwal',
   path: '/jadwal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JadwalSeleksiRoute = JadwalSeleksiRouteImport.update({
+  id: '/jadwal-seleksi',
+  path: '/jadwal-seleksi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KuotaSekolahRoute = KuotaSekolahRouteImport.update({
@@ -55,6 +68,11 @@ const MinatJurusanRoute = MinatJurusanRouteImport.update({
 const PengaturanRoute = PengaturanRouteImport.update({
   id: '/pengaturan',
   path: '/pengaturan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramSkulingRoute = ProgramSkulingRouteImport.update({
+  id: '/program-skuling',
+  path: '/program-skuling',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RasionalisasiTkaRoute = RasionalisasiTkaRouteImport.update({
@@ -86,11 +104,14 @@ const TryoutMiniRoute = TryoutMiniRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analisis-ptn': typeof AnalisisPtnRoute
+  '/artikel-info': typeof ArtikelInfoRoute
   '/jadwal': typeof JadwalRoute
+  '/jadwal-seleksi': typeof JadwalSeleksiRoute
   '/kuota-sekolah': typeof KuotaSekolahRoute
   '/materi': typeof MateriRoute
   '/minat-jurusan': typeof MinatJurusanRoute
   '/pengaturan': typeof PengaturanRoute
+  '/program-skuling': typeof ProgramSkulingRoute
   '/rasionalisasi-tka': typeof RasionalisasiTkaRoute
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
@@ -100,11 +121,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analisis-ptn': typeof AnalisisPtnRoute
+  '/artikel-info': typeof ArtikelInfoRoute
   '/jadwal': typeof JadwalRoute
+  '/jadwal-seleksi': typeof JadwalSeleksiRoute
   '/kuota-sekolah': typeof KuotaSekolahRoute
   '/materi': typeof MateriRoute
   '/minat-jurusan': typeof MinatJurusanRoute
   '/pengaturan': typeof PengaturanRoute
+  '/program-skuling': typeof ProgramSkulingRoute
   '/rasionalisasi-tka': typeof RasionalisasiTkaRoute
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
@@ -115,11 +139,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analisis-ptn': typeof AnalisisPtnRoute
+  '/artikel-info': typeof ArtikelInfoRoute
   '/jadwal': typeof JadwalRoute
+  '/jadwal-seleksi': typeof JadwalSeleksiRoute
   '/kuota-sekolah': typeof KuotaSekolahRoute
   '/materi': typeof MateriRoute
   '/minat-jurusan': typeof MinatJurusanRoute
   '/pengaturan': typeof PengaturanRoute
+  '/program-skuling': typeof ProgramSkulingRoute
   '/rasionalisasi-tka': typeof RasionalisasiTkaRoute
   '/snbp': typeof SnbpRoute
   '/snbt': typeof SnbtRoute
@@ -131,11 +158,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/analisis-ptn'
+    | '/artikel-info'
     | '/jadwal'
+    | '/jadwal-seleksi'
     | '/kuota-sekolah'
     | '/materi'
     | '/minat-jurusan'
     | '/pengaturan'
+    | '/program-skuling'
     | '/rasionalisasi-tka'
     | '/snbp'
     | '/snbt'
@@ -145,11 +175,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/analisis-ptn'
+    | '/artikel-info'
     | '/jadwal'
+    | '/jadwal-seleksi'
     | '/kuota-sekolah'
     | '/materi'
     | '/minat-jurusan'
     | '/pengaturan'
+    | '/program-skuling'
     | '/rasionalisasi-tka'
     | '/snbp'
     | '/snbt'
@@ -159,11 +192,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/analisis-ptn'
+    | '/artikel-info'
     | '/jadwal'
+    | '/jadwal-seleksi'
     | '/kuota-sekolah'
     | '/materi'
     | '/minat-jurusan'
     | '/pengaturan'
+    | '/program-skuling'
     | '/rasionalisasi-tka'
     | '/snbp'
     | '/snbt'
@@ -174,11 +210,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalisisPtnRoute: typeof AnalisisPtnRoute
+  ArtikelInfoRoute: typeof ArtikelInfoRoute
   JadwalRoute: typeof JadwalRoute
+  JadwalSeleksiRoute: typeof JadwalSeleksiRoute
   KuotaSekolahRoute: typeof KuotaSekolahRoute
   MateriRoute: typeof MateriRoute
   MinatJurusanRoute: typeof MinatJurusanRoute
   PengaturanRoute: typeof PengaturanRoute
+  ProgramSkulingRoute: typeof ProgramSkulingRoute
   RasionalisasiTkaRoute: typeof RasionalisasiTkaRoute
   SnbpRoute: typeof SnbpRoute
   SnbtRoute: typeof SnbtRoute
@@ -202,11 +241,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnalisisPtnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artikel-info': {
+      id: '/artikel-info'
+      path: '/artikel-info'
+      fullPath: '/artikel-info'
+      preLoaderRoute: typeof ArtikelInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jadwal': {
       id: '/jadwal'
       path: '/jadwal'
       fullPath: '/jadwal'
       preLoaderRoute: typeof JadwalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jadwal-seleksi': {
+      id: '/jadwal-seleksi'
+      path: '/jadwal-seleksi'
+      fullPath: '/jadwal-seleksi'
+      preLoaderRoute: typeof JadwalSeleksiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kuota-sekolah': {
@@ -235,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/pengaturan'
       fullPath: '/pengaturan'
       preLoaderRoute: typeof PengaturanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/program-skuling': {
+      id: '/program-skuling'
+      path: '/program-skuling'
+      fullPath: '/program-skuling'
+      preLoaderRoute: typeof ProgramSkulingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rasionalisasi-tka': {
@@ -278,11 +338,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalisisPtnRoute: AnalisisPtnRoute,
+  ArtikelInfoRoute: ArtikelInfoRoute,
   JadwalRoute: JadwalRoute,
+  JadwalSeleksiRoute: JadwalSeleksiRoute,
   KuotaSekolahRoute: KuotaSekolahRoute,
   MateriRoute: MateriRoute,
   MinatJurusanRoute: MinatJurusanRoute,
   PengaturanRoute: PengaturanRoute,
+  ProgramSkulingRoute: ProgramSkulingRoute,
   RasionalisasiTkaRoute: RasionalisasiTkaRoute,
   SnbpRoute: SnbpRoute,
   SnbtRoute: SnbtRoute,

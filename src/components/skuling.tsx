@@ -234,3 +234,38 @@ export function SkulingMiniCTA({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/** Kotak kode voucher dengan tombol salin 1 klik. */
+export function CouponBox({ className }: { className?: string | undefined }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-accent p-4",
+        className,
+      )}
+    >
+      <span className="min-w-0 truncate font-mono text-lg font-extrabold tracking-wide text-primary sm:text-xl">
+        {COUPON_CODE}
+      </span>
+      <CopyCodeButton size="default" className="shrink-0" />
+    </div>
+  );
+}
+
+/** Daftar langkah bernomor, dipakai untuk panduan klaim kupon. */
+export function NumberedSteps({ steps }: { steps: readonly string[] }) {
+  return (
+    <ol className="space-y-2.5 text-sm">
+      {steps.map((step, i) => (
+        <li key={step} className="flex gap-3">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            {i + 1}
+          </span>
+          <span className="min-w-0 pt-0.5 text-foreground">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export const COUPON_STEPS = STEPS;

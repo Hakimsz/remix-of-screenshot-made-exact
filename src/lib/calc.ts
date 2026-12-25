@@ -255,3 +255,19 @@ export function miniTryoutResult(answers: (number | null)[], keys: number[]) {
     score: Math.min(1000, MINI_TRYOUT_BASE + MINI_TRYOUT_PER_CORRECT * correctCount),
   };
 }
+
+export type EventStatus = "segera" | "berlangsung" | "selesai";
+
+/** Status agenda seleksi dari tanggal ISO (YYYY-MM-DD): sebelum mulai = segera, lewat tanggal akhir = selesai. */
+export function eventStatus(start: string, end: string, today: string): EventStatus {
+  if (today < start) return "segera";
+  if (today > end) return "selesai";
+  return "berlangsung";
+}
+
+/** Selisih hari kalender dari `today` ke `date` (ISO); negatif bila sudah lewat. */
+export function daysUntil(date: string, today: string): number {
+  const a = Date.parse(`${today}T00:00:00Z`);
+  const b = Date.parse(`${date}T00:00:00Z`);
+  return Math.round((b - a) / 86400000);
+}
