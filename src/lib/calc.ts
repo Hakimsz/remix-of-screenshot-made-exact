@@ -1,3 +1,7 @@
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export type SchoolCompetition = "rendah" | "sedang" | "tinggi";
+
 export function tkaValidation(
   rapor: number | null,
   tka: number | null,
