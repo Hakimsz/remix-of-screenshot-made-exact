@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+
 import { EmptyState, PageHeader, Panel } from "@/components/page-bits";
 import { TkaPracticeCTA } from "@/components/skuling";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ import {
 import {
   overallRaporAverage,
   semesterAverages,
+  TKA_MAX,
+  TKA_MIN,
   tkaValidation,
   type SchoolCompetition,
 } from "@/lib/calc";
@@ -35,16 +38,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/rasionalisasi-tka")({
   head: () => ({
     meta: [
-      { title: "Rasionalisasi TKA & Rapor — Sobat PTN" },
+      { title: "Rasionalisasi TKA & Rapor (0–800) — Sobat PTN" },
       {
         name: "description",
         content:
-          "Bandingkan rata-rata rapor semester 1–5 dengan skor TKA melalui simulasi transparan untuk menyusun strategi belajar.",
+          "Bandingkan rata-rata rapor semester 1–5 dengan skor TKA skala 0–800 untuk menyusun strategi belajar.",
       },
       { property: "og:title", content: "Rasionalisasi TKA & Rapor — Sobat PTN" },
       {
         property: "og:description",
-        content: "Simulasi perbandingan rapor dan TKA, lengkap dengan saran belajar.",
+        content: "Simulasi perbandingan rapor dan TKA skala 0–800, lengkap dengan saran belajar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,44 +56,113 @@ export const Route = createFileRoute("/rasionalisasi-tka")({
   component: TkaValidationPage,
 });
 
+const MAPEL_BARS = [
+  { name: "Bahasa Indonesia", baseOffset: 30, national: 532, color: "#EC4899" },
+  { name: "Matematika", baseOffset: -35, national: 417, color: "#3B82F6" },
+  { name: "Bahasa Inggris", baseOffset: -90, national: 350, color: "#8B5CF6" },
+  { name: "Mapel Pendukung 1", baseOffset: 45, national: 525, color: "#14B8A6" },
+  { name: "Mapel Pendukung 2", baseOffset: -15, national: 410, color: "#F59E0B" },
+] as const;
+
 function TkaValidationPage() {
   const { data } = useStore();
   const trackerAverage = overallRaporAverage(data.subjects);
   const [manualRapor, setManualRapor] = useState<string | null>(null);
   const [tka, setTka] = useState("");
   const [competition, setCompetition] = useState<SchoolCompetition>("rendah");
+
   const rapor = manualRapor ?? (trackerAverage === null ? "" : String(trackerAverage));
-  const result = tkaValidation(
-    rapor === "" ? null : Number(rapor),
-    tka === "" ? null : Number(tka),
-    competition,
-  );
+  const raporNum = rapor === "" ? null : Number(rapor);
+  const tkaNum = tka === "" ? null : Number(tka);
+
+  const result = tkaValidation(raporNum, tkaNum, competition);
   const status = result?.status;
   const completeSemesters = semesterAverages(data.subjects).every((value) => value !== null);
-  const validScore = (text: string) =>
-    text !== "" && Number.isFinite(Number(text)) && Number(text) >= 0 && Number(text) <= 100;
 
-  const compareData = result
-    ? [
-        { name: "Rata-rata Rapor", nilai: Number(rapor), color: "#10B981" },
-        { name: "Skor TKA", nilai: Number(tka), color: "#0EA5E9" },
-      ]
-    : [];
+  const validRapor = (text: string) =>
+    text !== "" && Number.isFinite(Number(text)) && Number(text) >= 0 && Number(text) <= 100;
+  const validTka = (text: string) =>
+    text !== "" &&
+    Number.isFinite(Number(text)) &&
+    Number(text) >= TKA_MIN &&
+    Number(text) <= TKA_MAX;
+
+  const compareData =
+    result && raporNum !== null && tkaNum !== null
+      ? [
+          { name: "Rapor (×8 acuan)", nilai: Math.round(raporNum * 8), color: "#10B981" },
+          { name: "Skor TKA (0–800)", nilai: Math.round(tkaNum), color: "#0EA5E9" },
+        ]
+      : [];
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="📐 Rasionalisasi TKA & Rapor"
-        desc="Bandingkan nilai, temukan prioritas belajar, dan susun strategi yang realistis."
+        desc="Kesimpulan status, posisi mapel skala 0–800, dan langkah tindak lanjut."
       />
-      <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-sm text-sky-950">
-        <strong>ℹ️ Simulasi belajar, bukan validasi resmi.</strong> Rapor dan TKA mengukur hal
-        berbeda. Label di bawah bukan bukti inflasi nilai, rumus SNPMB, atau prediksi kelulusan.
-      </div>
+
+      {result && raporNum !== null && tkaNum !== null ? (
+        <section className="card-surface overflow-hidden p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold text-foreground">
+                Kesimpulan untuk seluruh rapor
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Rata-rata rapor dibandingkan dengan skor TKA skala 0–800 untuk gambaran awal.
+              </p>
+            </div>
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary">
+              Skala TKA 0–800
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-4 rounded-2xl bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-5 text-white md:grid-cols-[minmax(0,1.4fr)_auto_auto_auto] md:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-100">
+                Hasil validasi rapor dengan TKA
+              </p>
+              <p className="mt-1 text-2xl font-extrabold sm:text-3xl" data-testid="tka-status">
+                {status === "strong"
+                  ? "Tervalidasi"
+                  : status === "caution"
+                    ? "Hampir tervalidasi"
+                    : "Perlu perhatian"}
+              </p>
+              <p className="mt-1 text-xs text-sky-100/90">
+                {status === "strong"
+                  ? "Skor TKA berada di sekitar rentang acuan untuk nilai rapormu."
+                  : status === "caution"
+                    ? "Selisih mulai terasa; perkuat latihan subtes berwaktu."
+                    : "Selisih cukup lebar; fokuskan ke pendalaman konsep & SNBT."}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-amber-300 px-4 py-3 text-center text-amber-950">
+              <p className="text-2xl font-extrabold tabular-nums">{raporNum}</p>
+              <p className="text-[11px] font-bold">Rata-rata rapor</p>
+            </div>
+
+            <div className="rounded-2xl bg-emerald-300 px-4 py-3 text-center text-emerald-950">
+              <p className="text-2xl font-extrabold tabular-nums">{tkaNum}</p>
+              <p className="text-[11px] font-bold">Skor TKA</p>
+            </div>
+
+            <div className="text-left md:text-right">
+              <p className="text-[11px] font-semibold text-sky-100">Rentang acuan</p>
+              <p className="text-xl font-extrabold tabular-nums">
+                {result.bandMin}–{result.bandMax}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel
           title="📝 Nilai & konteks sekolah"
-          desc="Gunakan nilai sebenarnya atau estimasi untuk latihan."
+          desc="1. Rapor sem 1–5 · 2. Skor TKA (0–800) · 3. Keketatan sekolah."
         >
           <div className="space-y-5">
             <div className="space-y-2">
@@ -138,33 +210,35 @@ function TkaValidationPage() {
                   .
                 </p>
               )}
-              {rapor !== "" && !validScore(rapor) && (
+              {rapor !== "" && !validRapor(rapor) && (
                 <p className="text-xs text-destructive" role="alert">
                   Nilai rapor harus antara 0 dan 100.
                 </p>
               )}
             </div>
+
             <div className="space-y-2">
               <label htmlFor="tka-score" className="text-sm font-semibold">
-                Estimasi / hasil skor TKA
+                Estimasi / hasil skor TKA (0–800)
               </label>
               <Input
                 id="tka-score"
                 type="number"
                 inputMode="decimal"
-                min={0}
-                max={100}
+                min={TKA_MIN}
+                max={TKA_MAX}
                 step="any"
-                placeholder="Skala 0–100"
+                placeholder="Skala 0–800"
                 value={tka}
                 onChange={(e) => setTka(e.target.value)}
               />
-              {tka !== "" && !validScore(tka) && (
+              {tka !== "" && !validTka(tka) && (
                 <p className="text-xs text-destructive" role="alert">
-                  Skor TKA harus antara 0 dan 100.
+                  Skor TKA harus antara 0 dan 800.
                 </p>
               )}
             </div>
+
             <div className="space-y-2">
               <label htmlFor="school-competition" className="text-sm font-semibold">
                 Tingkat keketatan sekolah
@@ -180,9 +254,9 @@ function TkaValidationPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="rendah">Rendah — penyesuaian +0</SelectItem>
-                  <SelectItem value="sedang">Sedang — penyesuaian +3</SelectItem>
-                  <SelectItem value="tinggi">Tinggi — penyesuaian +5</SelectItem>
+                  <SelectItem value="rendah">Rendah</SelectItem>
+                  <SelectItem value="sedang">Sedang</SelectItem>
+                  <SelectItem value="tinggi">Tinggi</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
@@ -191,9 +265,10 @@ function TkaValidationPage() {
             </div>
           </div>
         </Panel>
-        <Panel title="📊 Indikator simulasi" desc="Evaluasi keselarasan nilai, bukan peluang lolos.">
+
+        <Panel title="📊 Indikator simulasi" desc="Posisi nilai & langkah berikutnya.">
           <div className="space-y-4" aria-live="polite" aria-atomic="true">
-            {result ? (
+            {result && raporNum !== null && tkaNum !== null ? (
               <>
                 <div className="grid grid-cols-3 gap-2" aria-hidden="true">
                   {["strong", "caution", "risk"].map((level) => (
@@ -211,59 +286,16 @@ function TkaValidationPage() {
                     />
                   ))}
                 </div>
-                <div
-                  className={cn(
-                    "rounded-2xl border p-5 shadow-xs",
-                    status === "strong"
-                      ? "border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50"
-                      : status === "caution"
-                        ? "border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50"
-                        : "border-rose-300 bg-gradient-to-br from-rose-50 to-red-50",
-                  )}
-                >
-                  <p className="flex items-center gap-2 text-lg font-extrabold">
-                    <span aria-hidden="true">
-                      {status === "strong" ? "✅" : status === "caution" ? "⚠️" : "🚨"}
-                    </span>
-                    <span
-                      data-testid="tka-status"
-                      className={cn(
-                        status === "strong"
-                          ? "text-emerald-800"
-                          : status === "caution"
-                            ? "text-amber-900"
-                            : "text-rose-800",
-                      )}
-                    >
-                      {status === "strong"
-                        ? "Tervalidasi Kuat"
-                        : status === "caution"
-                          ? "Perlu Waspada Inflasi Nilai"
-                          : "Risiko Tinggi"}
-                    </span>
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Label heuristik simulasi, bukan kesimpulan tentang sekolahmu.
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed">
-                    {status === "strong"
-                      ? "Nilai relatif selaras dalam simulasi ini. Jaga konsistensi rapor, lanjutkan latihan TKA berwaktu, dan evaluasi kesalahan setiap tryout SNBT."
-                      : status === "caution"
-                        ? "Ada selisih yang perlu ditinjau. Petakan materi yang belum dikuasai, ulangi konsep dasar, dan cek apakah skor TKA berasal dari latihan dengan kondisi yang sebanding."
-                        : "Selisih cukup besar dalam simulasi ini. Prioritaskan pemahaman konsep dan latihan bertahap, diskusikan evaluasi rapor dengan guru, serta siapkan jalur SNBT tanpa menyerah pada SNBP."}
-                  </p>
-                </div>
 
-                {/* Grafik Perbandingan Rapor vs TKA */}
                 <div className="rounded-2xl border border-border bg-white p-3">
                   <p className="mb-2 text-xs font-bold text-muted-foreground">
-                    Perbandingan Nilai Rapor vs Skor TKA
+                    Perbandingan Acuan Rapor vs Skor TKA (0–800)
                   </p>
                   <div className="h-40">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={compareData}
-                        margin={{ top: 18, right: 16, left: -18, bottom: 0 }}
+                        margin={{ top: 18, right: 16, left: -12, bottom: 0 }}
                       >
                         <CartesianGrid
                           strokeDasharray="3 3"
@@ -278,7 +310,7 @@ function TkaValidationPage() {
                           tickLine={false}
                         />
                         <YAxis
-                          domain={[0, 100]}
+                          domain={[0, 800]}
                           tick={{ fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
@@ -306,29 +338,68 @@ function TkaValidationPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-3.5">
-                    <p className="text-xs font-semibold text-sky-800">Selisih rapor − TKA</p>
+                    <p className="text-xs font-semibold text-sky-800">Selisih acuan</p>
                     <p className="mt-1 text-2xl font-extrabold tabular-nums text-sky-700">
                       {result.gap} poin
                     </p>
                   </div>
                   <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3.5">
-                    <p className="text-xs font-semibold text-indigo-800">Selisih disesuaikan</p>
+                    <p className="text-xs font-semibold text-indigo-800">Zona prioritas</p>
                     <p className="mt-1 text-2xl font-extrabold tabular-nums text-indigo-700">
                       {result.adjustedGap} poin
                     </p>
                   </div>
+                </div>
+
+                <div className="space-y-2 rounded-2xl border border-border bg-card p-3.5">
+                  <p className="text-xs font-extrabold text-foreground">Posisi tiap mapel (0–800)</p>
+                  {MAPEL_BARS.map((m) => {
+                    const est = Math.max(
+                      TKA_MIN,
+                      Math.min(TKA_MAX, Math.round(tkaNum + m.baseOffset)),
+                    );
+                    const pct = (est / TKA_MAX) * 100;
+                    return (
+                      <div key={m.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-foreground">{m.name}</span>
+                          <span className="tabular-nums text-muted-foreground">
+                            ~{est} · ref {m.national}
+                          </span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${pct}%`, backgroundColor: m.color }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-2xl bg-amber-50/90 p-3.5 text-xs text-amber-950">
+                  <p className="flex items-center gap-1.5 font-extrabold">
+                    <CheckCircle2 className="size-4 text-amber-700" /> Langkah berikutnya
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                    <li>Pastikan angka rapor di PDSS sesuai dengan tracker.</li>
+                    <li>Bandingkan target prodi di Analisis PTN & cek kuota sekolah.</li>
+                    <li>Tetap siapkan latihan SNBT di Skuling sebagai cadangan.</li>
+                  </ul>
                 </div>
               </>
             ) : (
               <EmptyState
                 icon={<ShieldCheck />}
                 title="Lengkapi nilai untuk melihat indikator"
-                desc="Isi rapor dan skor TKA skala 0–100. Hasil akan muncul otomatis."
+                desc="Isi rapor (0–100) dan skor TKA (0–800). Hasil akan muncul otomatis."
               />
             )}
           </div>
         </Panel>
       </div>
+
       <TkaPracticeCTA />
     </div>
   );
