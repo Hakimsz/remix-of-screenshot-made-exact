@@ -32,8 +32,8 @@ import {
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const TKA_SCALE_MIN = 0;
-const TKA_SCALE_MAX = 800;
+const TKA_MIN = 0;
+const TKA_MAX = 800;
 
 export const Route = createFileRoute("/rasionalisasi-tka")({
   head: () => ({
@@ -64,7 +64,14 @@ const MAPEL_BARS = [
   { name: "Mapel Pendukung 2", offset: -15, refScore: 410, color: "#F59E0B" },
 ] as const;
 
-function evaluateTkaScale800(
+function parseDecimal(raw: string): number | null {
+  const normalized = raw.trim().replace(",", ".");
+  if (normalized === "") return null;
+  const num = Number(normalized);
+  return Number.isFinite(num) ? num : null;
+}
+
+function evaluateTka800(
   rapor: number | null,
   tka: number | null,
   competition: SchoolCompetition,
@@ -72,12 +79,10 @@ function evaluateTkaScale800(
   if (
     rapor === null ||
     tka === null ||
-    !Number.isFinite(rapor) ||
-    !Number.isFinite(tka) ||
     rapor < 0 ||
     rapor > 100 ||
-    tka < TKA_SCALE_MIN ||
-    tka > TKA_SCALE_MAX
+    tka < TKA_MIN ||
+    tka > TKA_MAX
   ) {
     return null;
   }
@@ -89,8 +94,8 @@ function evaluateTkaScale800(
   const status: "strong" | "caution" | "risk" =
     adjustedGap <= 5 ? "strong" : adjustedGap <= 15 ? "caution" : "risk";
 
-  const bandMin = Math.max(TKA_SCALE_MIN, Math.round(rapor * 8 - 80));
-  const bandMax = Math.min(TKA_SCALE_MAX, Math.round(rapor * 8 + 40));
+  const bandMin = Math.max(TKA_MIN, Math.round(rapor * 8 - 80));
+  const bandMax = Math.min(TKA_MAX, Math.round(rapor * 8 + 40));
 
   return { gap, adjustment, adjustedGap, bandMin, bandMax, status };
 }
@@ -103,23 +108,13 @@ function TkaValidationPage() {
   const [competition, setCompetition] = useState<SchoolCompetition>("rendah");
 
   const rapor = manualRapor ?? (trackerAverage === null ? "" : String(trackerAverage));
-  const raporNum = rapor === "" ? null : Number(rapor);
-  const tkaNum = tka === "" ? null : Number(tka);
+  const raporNum = parseDecimal(rapor);
+  const tkaNum = parseDecimal(tka);
 
-  const validRapor =
-    rapor !== "" &&
-    raporNum !== null &&
-    Number.isFinite(raporNum) &&
-    raporNum >= 0 &&
-    raporNum <= 100;
-  const validTka =
-    tka !== "" &&
-    tkaNum !== null &&
-    Number.isFinite(tkaNum) &&
-    tkaNum >= TKA_SCALE_MIN &&
-    tkaNum <= TKA_SCALE_MAX;
+  const validRapor = raporNum !== null && raporNum >= 0 && raporNum <= 100;
+  const validTka = tkaNum !== null && tkaNum >= TKA_MIN && tkaNum <= TKA_MAX;
 
-  const result = evaluateTkaScale800(
+  const result = evaluateTka800(
     validRapor ? raporNum : null,
     validTka ? tkaNum : null,
     competition,
@@ -140,6 +135,11 @@ function TkaValidationPage() {
         title="📐 Rasionalisasi TKA & Rapor"
         desc="Kesimpulan status, posisi mapel skala 0–800, dan langkah tindak lanjut."
       />
+
+      <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-sm text-sky-950">
+        <strong>ℹ️ Simulasi belajar, bukan validasi resmi.</strong> Rapor memakai skala 0–100 dan
+        TKA memakai skala 0–800 untuk membantu memetakan prioritas latihan.
+      </div>
 
       {result && raporNum !== null && tkaNum !== null ? (
         <section className="card-surface overflow-hidden p-5 sm:p-6">
@@ -203,11 +203,8 @@ function TkaValidationPage() {
               </label>
               <Input
                 id="rapor-average"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min={0}
-                max={100}
-                step="any"
                 placeholder="Skala 0–100"
                 value={rapor}
                 onChange={(e) => setManualRapor(e.target.value)}
@@ -255,11 +252,8 @@ function TkaValidationPage() {
               </label>
               <Input
                 id="tka-score"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min={TKA_SCALE_MIN}
-                max={TKA_SCALE_MAX}
-                step="any"
                 placeholder="Skala 0–800"
                 value={tka}
                 onChange={(e) => setTka(e.target.value)}
@@ -286,9 +280,9 @@ function TkaValidationPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="rendah">Rendah</SelectItem>
-                  <SelectItem value="sedang">Sedang</SelectItem>
-                  <SelectItem value="tinggi">Tinggi</SelectItem>
+                  <SelectItem value="rendah">Rendah — penyesuaian +0</SelectItem>
+                  <SelectItem value="sedang">Sedang — penyesuaian +3</SelectItem>
+                  <SelectItem value="tinggi">Tinggi — penyesuaian +5</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
@@ -387,10 +381,10 @@ function TkaValidationPage() {
                   <p className="text-xs font-extrabold text-foreground">Posisi tiap mapel (0–800)</p>
                   {MAPEL_BARS.map((m) => {
                     const est = Math.max(
-                      TKA_SCALE_MIN,
-                      Math.min(TKA_SCALE_MAX, Math.round(tkaNum + m.offset)),
+                      TKA_MIN,
+                      Math.min(TKA_MAX, Math.round(tkaNum + m.offset)),
                     );
-                    const pct = (est / TKA_SCALE_MAX) * 100;
+                    const pct = (est / TKA_MAX) * 100;
                     return (
                       <div key={m.name} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
