@@ -425,7 +425,6 @@ function TkaValidationPage() {
           </div>
         </Panel>
       </div>
-
       <TkaPracticeCTA />
     </div>
   );
