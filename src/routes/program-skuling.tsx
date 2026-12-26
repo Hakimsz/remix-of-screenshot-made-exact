@@ -1,11 +1,17 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpenCheck, Check, ExternalLink, Layers, LineChart, Minus } from "lucide-react";
+import { BookOpenCheck, Check, ExternalLink, Layers, LineChart, Minus, Users } from "lucide-react";
 
 import { Mascot } from "@/components/mascot";
 import { Panel } from "@/components/page-bits";
 import { COUPON_STEPS, CopyCodeButton, CouponBox, NumberedSteps } from "@/components/skuling";
 import { Button } from "@/components/ui/button";
-import { SKULING_BENEFITS, SKULING_COMPARISON, SKULING_PLANS } from "@/lib/skuling-data";
+import {
+  SKULING_BENEFITS,
+  SKULING_COMPARISON,
+  SKULING_FEATURE_GROUPS,
+  SKULING_PLANS,
+} from "@/lib/skuling-data";
 import { COUPON_CODE, SKULING_URL } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +22,7 @@ export const Route = createFileRoute("/program-skuling")({
       {
         name: "description",
         content:
-          "Tryout IRT, Bank Soal HOTS, dan pembahasan lengkap di Skuling. Pakai kode SKL-GASAMBIS untuk diskon 10% langganan.",
+          "Paket SkulingPro (Freestyle, Xplain, Tryout IRT, Battle Pro). Pakai kode SKL-GASAMBIS untuk diskon 10% langganan.",
       },
       { property: "og:title", content: "Program Intensif & Voucher Skuling — Sobat PTN" },
       {
@@ -55,6 +61,10 @@ function ActionButtons() {
 }
 
 function ProgramSkulingPage() {
+  const [filter, setFilter] = useState<"all" | "1 User" | "4 User">("all");
+  const plans =
+    filter === "all" ? SKULING_PLANS : SKULING_PLANS.filter((p) => p.users === filter);
+
   return (
     <div className="space-y-5">
       <section className="relative overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground sm:p-8 md:pr-56">
@@ -69,8 +79,8 @@ function ProgramSkulingPage() {
           Program Intensif & Voucher Skuling
         </h1>
         <p className="mt-2 max-w-xl text-sm text-primary-foreground/85 sm:text-base">
-          Naikkan skor SNBT dengan tryout berpenilaian IRT, bank soal HOTS, dan pembahasan lengkap.
-          Hemat 10% dengan kode <strong className="font-mono">{COUPON_CODE}</strong>.
+          Taklukkan UTBK, TKA & Kedinasan dengan fitur SkulingPro. Hemat dengan kode{" "}
+          <strong className="font-mono">{COUPON_CODE}</strong>.
         </p>
         <div className="mt-5">
           <ActionButtons />
@@ -93,46 +103,101 @@ function ProgramSkulingPage() {
       </section>
 
       <Panel
-        title="Pilihan paket & langganan"
-        desc="Sesuaikan dengan pricelist aktif di aplikasi/web Skuling sebelum checkout."
+        title="Pilih paket SkulingPro"
+        desc="Satu akses untuk semua fitur Pro; harga & promo aktif mengikuti aplikasi/web Skuling."
+        action={
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter kuota paket">
+            {(["all", "1 User", "4 User"] as const).map((tab) => (
+              <Button
+                key={tab}
+                type="button"
+                size="sm"
+                variant={filter === tab ? "default" : "outline"}
+                className="rounded-full"
+                onClick={() => setFilter(tab)}
+              >
+                {tab === "all" ? "Semua" : tab}
+              </Button>
+            ))}
+          </div>
+        }
       >
-        <div className="grid gap-4 md:grid-cols-2">
-          {SKULING_PLANS.map((plan) => (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {plans.map((plan) => (
             <article
               key={plan.id}
               className={cn(
                 "flex flex-col rounded-2xl border p-5",
-                plan.highlight
+                plan.badge === "Rekomendasi"
                   ? "border-primary bg-accent/40 shadow-xs"
                   : "border-border bg-card",
               )}
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-lg font-extrabold text-foreground">{plan.name}</h2>
-                  <p className="text-xs text-muted-foreground">{plan.duration}</p>
+                <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-extrabold text-primary">
+                  SkulingPro
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {plan.badge ? (
+                    <span className="rounded-full bg-cta px-2.5 py-0.5 text-[11px] font-extrabold text-cta-foreground">
+                      {plan.badge}
+                    </span>
+                  ) : null}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                    <Users className="size-3" /> {plan.users}
+                  </span>
                 </div>
-                {plan.highlight ? (
-                  <span className="rounded-full bg-cta px-2.5 py-0.5 text-[11px] font-extrabold text-cta-foreground">
-                    {plan.highlight}
+              </div>
+
+              <h3 className="mt-3 text-base font-extrabold text-foreground">{plan.name}</h3>
+
+              <div className="mt-2 flex flex-wrap items-baseline gap-2">
+                {plan.originalPrice ? (
+                  <span className="text-xs font-semibold text-muted-foreground line-through">
+                    {plan.originalPrice}
                   </span>
                 ) : null}
+                <span className="text-2xl font-extrabold tabular-nums text-primary">
+                  {plan.price}
+                </span>
               </div>
-              <p className="mt-3 text-xl font-extrabold text-primary">{plan.priceLabel}</p>
-              <ul className="mt-3 flex-1 space-y-2 text-sm text-foreground">
-                {plan.features.map((feat) => (
-                  <li key={feat} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button asChild className="mt-5 rounded-full" variant={plan.highlight ? "cta" : "outline"}>
+
+              <p className="mt-2 flex-1 text-xs leading-relaxed text-muted-foreground">
+                {plan.subtitle}
+              </p>
+              <p className="mt-3 text-xs font-bold text-foreground">{plan.tagline}</p>
+
+              <Button
+                asChild
+                className="mt-4 rounded-full"
+                variant={plan.badge === "Rekomendasi" ? "cta" : "outline"}
+              >
                 <a href={SKULING_URL} target="_blank" rel="noopener noreferrer">
-                  Cek Paket di Skuling <ExternalLink className="size-4" />
+                  Pilih di Skuling <ExternalLink className="size-4" />
                 </a>
               </Button>
             </article>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel
+        title="Rincian fitur cerdas SkulingPro"
+        desc="Ringkasan fitur di seluruh paket berlangganan."
+      >
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {SKULING_FEATURE_GROUPS.map((group) => (
+            <div key={group.id} className="rounded-2xl border border-border bg-card p-4">
+              <h3 className="text-sm font-extrabold text-primary">{group.title}</h3>
+              <ul className="mt-3 space-y-2 text-xs leading-relaxed text-foreground">
+                {group.items.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </Panel>
