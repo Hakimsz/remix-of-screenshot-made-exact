@@ -28,23 +28,11 @@ type NavItem = {
 };
 
 const NAV_GROUPS: { label: string; items: readonly NavItem[] }[] = [
-  { label: "Belajar", items: NAV },
   {
-    label: "Alat & Simulasi",
+    label: "Belajar",
     items: [
-      { to: "/tryout-mini", label: "Tryout UTBK Mini", emoji: "📝", badge: "GRATIS" },
-      { to: "/analisis-ptn", label: "Analisis PTN", emoji: "📊" },
-      { to: "/minat-jurusan", label: "Tes Minat Jurusan", emoji: "🧭" },
-      { to: "/kuota-sekolah", label: "Cek Kuota Sekolah", emoji: "🏫" },
-      { to: "/rasionalisasi-tka", label: "Rasionalisasi TKA", emoji: "📐" },
-    ],
-  },
-  {
-    label: "Info & Program",
-    items: [
-      { to: "/jadwal-seleksi", label: "Jadwal Seleksi PTN", emoji: "📅" },
-      { to: "/artikel-info", label: "Artikel & Info", emoji: "📰" },
-      { to: "/program-skuling", label: "Program Skuling", emoji: "🚀", badge: "-10%" },
+      ...NAV,
+      { to: "/tryout-mini", label: "Tryout UTBK", emoji: "🚀", badge: "SKULING" },
     ],
   },
 ];
@@ -119,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </span>
                     <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
                     {item.badge ? (
-                      <span className="-ml-2 shrink-0 rounded-full bg-amber-300 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-950">
+                      <span className="shrink-0 rounded-full bg-amber-300 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-950">
                         {item.badge}
                       </span>
                     ) : null}
