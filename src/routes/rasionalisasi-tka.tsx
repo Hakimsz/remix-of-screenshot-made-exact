@@ -27,13 +27,13 @@ import {
 import {
   overallRaporAverage,
   semesterAverages,
-  TKA_MAX,
-  TKA_MIN,
-  tkaValidation,
   type SchoolCompetition,
 } from "@/lib/calc";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+
+const TKA_SCALE_MIN = 0;
+const TKA_SCALE_MAX = 800;
 
 export const Route = createFileRoute("/rasionalisasi-tka")({
   head: () => ({
@@ -57,12 +57,43 @@ export const Route = createFileRoute("/rasionalisasi-tka")({
 });
 
 const MAPEL_BARS = [
-  { name: "Bahasa Indonesia", baseOffset: 30, national: 532, color: "#EC4899" },
-  { name: "Matematika", baseOffset: -35, national: 417, color: "#3B82F6" },
-  { name: "Bahasa Inggris", baseOffset: -90, national: 350, color: "#8B5CF6" },
-  { name: "Mapel Pendukung 1", baseOffset: 45, national: 525, color: "#14B8A6" },
-  { name: "Mapel Pendukung 2", baseOffset: -15, national: 410, color: "#F59E0B" },
+  { name: "Bahasa Indonesia", offset: 30, refScore: 532, color: "#EC4899" },
+  { name: "Matematika", offset: -35, refScore: 417, color: "#3B82F6" },
+  { name: "Bahasa Inggris", offset: -90, refScore: 350, color: "#8B5CF6" },
+  { name: "Mapel Pendukung 1", offset: 45, refScore: 525, color: "#14B8A6" },
+  { name: "Mapel Pendukung 2", offset: -15, refScore: 410, color: "#F59E0B" },
 ] as const;
+
+function evaluateTkaScale800(
+  rapor: number | null,
+  tka: number | null,
+  competition: SchoolCompetition,
+) {
+  if (
+    rapor === null ||
+    tka === null ||
+    !Number.isFinite(rapor) ||
+    !Number.isFinite(tka) ||
+    rapor < 0 ||
+    rapor > 100 ||
+    tka < TKA_SCALE_MIN ||
+    tka > TKA_SCALE_MAX
+  ) {
+    return null;
+  }
+
+  const normalizedTka = Number((tka / 8).toFixed(1));
+  const gap = Number((rapor - normalizedTka).toFixed(1));
+  const adjustment = competition === "tinggi" ? 5 : competition === "sedang" ? 3 : 0;
+  const adjustedGap = Number((Math.max(0, gap) + adjustment).toFixed(1));
+  const status: "strong" | "caution" | "risk" =
+    adjustedGap <= 5 ? "strong" : adjustedGap <= 15 ? "caution" : "risk";
+
+  const bandMin = Math.max(TKA_SCALE_MIN, Math.round(rapor * 8 - 80));
+  const bandMax = Math.min(TKA_SCALE_MAX, Math.round(rapor * 8 + 40));
+
+  return { gap, adjustment, adjustedGap, bandMin, bandMax, status };
+}
 
 function TkaValidationPage() {
   const { data } = useStore();
@@ -75,17 +106,25 @@ function TkaValidationPage() {
   const raporNum = rapor === "" ? null : Number(rapor);
   const tkaNum = tka === "" ? null : Number(tka);
 
-  const result = tkaValidation(raporNum, tkaNum, competition);
-  const status = result?.status;
-  const completeSemesters = semesterAverages(data.subjects).every((value) => value !== null);
+  const validRapor =
+    rapor !== "" &&
+    raporNum !== null &&
+    Number.isFinite(raporNum) &&
+    raporNum >= 0 &&
+    raporNum <= 100;
+  const validTka =
+    tka !== "" &&
+    tkaNum !== null &&
+    Number.isFinite(tkaNum) &&
+    tkaNum >= TKA_SCALE_MIN &&
+    tkaNum <= TKA_SCALE_MAX;
 
-  const validRapor = (text: string) =>
-    text !== "" && Number.isFinite(Number(text)) && Number(text) >= 0 && Number(text) <= 100;
-  const validTka = (text: string) =>
-    text !== "" &&
-    Number.isFinite(Number(text)) &&
-    Number(text) >= TKA_MIN &&
-    Number(text) <= TKA_MAX;
+  const result = evaluateTkaScale800(
+    validRapor ? raporNum : null,
+    validTka ? tkaNum : null,
+    competition,
+  );
+  const completeSemesters = semesterAverages(data.subjects).every((v) => v !== null);
 
   const compareData =
     result && raporNum !== null && tkaNum !== null
@@ -124,18 +163,11 @@ function TkaValidationPage() {
                 Hasil validasi rapor dengan TKA
               </p>
               <p className="mt-1 text-2xl font-extrabold sm:text-3xl" data-testid="tka-status">
-                {status === "strong"
+                {result.status === "strong"
                   ? "Tervalidasi"
-                  : status === "caution"
+                  : result.status === "caution"
                     ? "Hampir tervalidasi"
                     : "Perlu perhatian"}
-              </p>
-              <p className="mt-1 text-xs text-sky-100/90">
-                {status === "strong"
-                  ? "Skor TKA berada di sekitar rentang acuan untuk nilai rapormu."
-                  : status === "caution"
-                    ? "Selisih mulai terasa; perkuat latihan subtes berwaktu."
-                    : "Selisih cukup lebar; fokuskan ke pendalaman konsep & SNBT."}
               </p>
             </div>
 
@@ -146,7 +178,7 @@ function TkaValidationPage() {
 
             <div className="rounded-2xl bg-emerald-300 px-4 py-3 text-center text-emerald-950">
               <p className="text-2xl font-extrabold tabular-nums">{tkaNum}</p>
-              <p className="text-[11px] font-bold">Skor TKA</p>
+              <p className="text-[11px] font-bold">Skor TKA (0–800)</p>
             </div>
 
             <div className="text-left md:text-right">
@@ -210,7 +242,7 @@ function TkaValidationPage() {
                   .
                 </p>
               )}
-              {rapor !== "" && !validRapor(rapor) && (
+              {rapor !== "" && !validRapor && (
                 <p className="text-xs text-destructive" role="alert">
                   Nilai rapor harus antara 0 dan 100.
                 </p>
@@ -225,14 +257,14 @@ function TkaValidationPage() {
                 id="tka-score"
                 type="number"
                 inputMode="decimal"
-                min={TKA_MIN}
-                max={TKA_MAX}
+                min={TKA_SCALE_MIN}
+                max={TKA_SCALE_MAX}
                 step="any"
                 placeholder="Skala 0–800"
                 value={tka}
                 onChange={(e) => setTka(e.target.value)}
               />
-              {tka !== "" && !validTka(tka) && (
+              {tka !== "" && !validTka && (
                 <p className="text-xs text-destructive" role="alert">
                   Skor TKA harus antara 0 dan 800.
                 </p>
@@ -271,12 +303,12 @@ function TkaValidationPage() {
             {result && raporNum !== null && tkaNum !== null ? (
               <>
                 <div className="grid grid-cols-3 gap-2" aria-hidden="true">
-                  {["strong", "caution", "risk"].map((level) => (
+                  {(["strong", "caution", "risk"] as const).map((level) => (
                     <div
                       key={level}
                       className={cn(
                         "h-2.5 rounded-full bg-muted transition-colors",
-                        status === level &&
+                        result.status === level &&
                           (level === "strong"
                             ? "bg-emerald-500"
                             : level === "caution"
@@ -355,16 +387,16 @@ function TkaValidationPage() {
                   <p className="text-xs font-extrabold text-foreground">Posisi tiap mapel (0–800)</p>
                   {MAPEL_BARS.map((m) => {
                     const est = Math.max(
-                      TKA_MIN,
-                      Math.min(TKA_MAX, Math.round(tkaNum + m.baseOffset)),
+                      TKA_SCALE_MIN,
+                      Math.min(TKA_SCALE_MAX, Math.round(tkaNum + m.offset)),
                     );
-                    const pct = (est / TKA_MAX) * 100;
+                    const pct = (est / TKA_SCALE_MAX) * 100;
                     return (
                       <div key={m.name} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-foreground">{m.name}</span>
                           <span className="tabular-nums text-muted-foreground">
-                            ~{est} · ref {m.national}
+                            ~{est} · ref {m.refScore}
                           </span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-muted">
