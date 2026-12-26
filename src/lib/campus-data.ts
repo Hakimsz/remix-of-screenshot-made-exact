@@ -6,20 +6,25 @@ export interface CampusMajor {
   rapor: number;
 }
 
+export type CampusType = "PTN" | "PTS" | "Vokasi";
+
 export interface Campus {
   id: string;
   name: string;
   short: string;
-  type: "PTN" | "PTS";
+  type: CampusType;
   city: string;
   majors: CampusMajor[];
 }
+
+/** Path logo kampus di folder `public/logos/<id>.png`. */
+export const campusLogoUrl = (id: string) => `/logos/${id}.png`;
 
 const c = (
   id: string,
   short: string,
   name: string,
-  type: "PTN" | "PTS",
+  type: CampusType,
   city: string,
   majors: [string, number, number][],
 ): Campus => ({
@@ -101,6 +106,48 @@ export const CAMPUSES: Campus[] = [
     ["Psikologi", 635, 87],
     ["Pendidikan Bahasa Inggris", 620, 86],
   ]),
+
+  // PTN Vokasi & Politeknik Negeri
+  c("polban", "Polban", "Politeknik Negeri Bandung", "Vokasi", "Bandung", [
+    ["D4 Teknik Informatika", 650, 88],
+    ["D4 Akuntansi Manajemen Pemerintahan", 625, 86],
+    ["D3 Teknik Mesin", 605, 85],
+  ]),
+  c("pens", "PENS", "Politeknik Elektronika Negeri Surabaya", "Vokasi", "Surabaya", [
+    ["D4 Teknik Informatika", 655, 89],
+    ["D4 Teknik Telekomunikasi", 620, 86],
+    ["D4 Teknologi Game", 615, 86],
+  ]),
+  c("pnj", "PNJ", "Politeknik Negeri Jakarta", "Vokasi", "Depok", [
+    ["D4 Teknik Multimedia & Jaringan", 635, 87],
+    ["D4 Keuangan & Perbankan", 615, 86],
+    ["D4 Administrasi Bisnis Terapan", 600, 85],
+  ]),
+  c("sv-ugm", "SV UGM", "Sekolah Vokasi UGM", "Vokasi", "Yogyakarta", [
+    ["D4 Teknologi Rekayasa Perangkat Lunak", 665, 89],
+    ["D4 Manajemen & Penilaian Properti", 625, 86],
+    ["D4 Bahasa Inggris", 610, 85],
+  ]),
+  c("vokasi-ui", "Vokasi UI", "Program Pendidikan Vokasi UI", "Vokasi", "Depok", [
+    ["D3 Akuntansi", 630, 87],
+    ["D3 Humas", 615, 86],
+    ["D3 Manajemen Rumah Sakit", 605, 85],
+  ]),
+  c("sv-ipb", "SV IPB", "Sekolah Vokasi IPB University", "Vokasi", "Bogor", [
+    ["D4 Teknologi Rekayasa Komputer", 615, 86],
+    ["D4 Manajemen Agribisnis", 595, 84],
+    ["D4 Paramedik Veteriner", 620, 86],
+  ]),
+  c("polinema", "Polinema", "Politeknik Negeri Malang", "Vokasi", "Malang", [
+    ["D4 Teknik Informatika", 630, 87],
+    ["D4 Akuntansi Manajemen", 600, 85],
+  ]),
+  c("ppns", "PPNS", "Politeknik Perkapalan Negeri Surabaya", "Vokasi", "Surabaya", [
+    ["D4 Teknik Keselamatan & Kesehatan Kerja", 625, 86],
+    ["D4 Teknik Bangunan Kapal", 585, 83],
+  ]),
+
+  // PTS
   c("binus", "Binus", "Universitas Bina Nusantara", "PTS", "Jakarta", [
     ["Computer Science", 610, 85],
     ["Desain Komunikasi Visual", 580, 83],
@@ -142,4 +189,5 @@ export const CAMPUSES: Campus[] = [
   ]),
 ];
 
-export const CAMPUS_DISCLAIMER = "Data merupakan estimasi skor aman berdasarkan tingkat persaingan historis.";
+export const CAMPUS_DISCLAIMER =
+  "Data merupakan estimasi skor aman berdasarkan tingkat persaingan historis.";
