@@ -39,6 +39,15 @@ export const Route = createFileRoute("/minat-jurusan")({
   component: InterestPage,
 });
 
+const RIASEC_EMOJI: Record<RiasecType, string> = {
+  R: "🛠️",
+  I: "🔬",
+  A: "🎨",
+  S: "🤝",
+  E: "🚀",
+  C: "📊",
+};
+
 function InterestPage() {
   const { data, update } = useStore();
   const [testing, setTesting] = useState(false);
@@ -46,11 +55,13 @@ function InterestPage() {
   const [answers, setAnswers] = useState<(RiasecType | null)[]>(Array(10).fill(null));
   const result = data.interestTest;
   const answered = answers.filter((a) => a !== null).length;
+
   const start = () => {
     setAnswers(Array(10).fill(null));
     setStep(0);
     setTesting(true);
   };
+
   const finish = () => {
     if (answered !== 10) return;
     const calculated = riasecResult(answers);
@@ -65,6 +76,7 @@ function InterestPage() {
     setTesting(false);
     toast.success("Hasil tes minat tersimpan di browser");
   };
+
   const saveTarget = (r: InterestMajor) => {
     const campus = `${r.campus.name} (${r.campus.short})`;
     const id = newId();
@@ -88,10 +100,11 @@ function InterestPage() {
     });
     toast.success(`${r.major.name} masuk Target Kampus`);
   };
+
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Tes Minat Jurusan"
+        title="🧭 Tes Minat Jurusan"
         desc="±5 menit • 10 pertanyaan • Kenali minat & gaya belajarmu."
       />
       <div className="rounded-2xl border border-highlight/30 bg-highlight/10 p-4 text-sm text-primary">
@@ -99,6 +112,7 @@ function InterestPage() {
         menentukan kemampuan atau masa depanmu. Jawab yang paling kamu sukai, bukan yang dianggap
         paling keren. Hasil terakhir tersimpan di browser dan ikut backup JSON.
       </div>
+
       {testing ? (
         <Panel
           title={`Pertanyaan ${step + 1} dari 10`}
@@ -122,7 +136,12 @@ function InterestPage() {
                 className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-4 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent"
               >
                 <RadioGroupItem id={`answer-${t}`} value={t} className="mt-0.5 shrink-0" />
-                <span className="text-sm font-medium">{INTEREST_OPTIONS[t][step]}</span>
+                <span className="text-sm font-medium">
+                  <span className="mr-1.5" aria-hidden="true">
+                    {RIASEC_EMOJI[t]}
+                  </span>
+                  {INTEREST_OPTIONS[t][step]}
+                </span>
               </label>
             ))}
           </RadioGroup>
@@ -155,7 +174,7 @@ function InterestPage() {
       ) : result ? (
         <>
           <Panel
-            title="Hasil tes terakhir"
+            title="✨ Hasil tes terakhir"
             action={
               <Button variant="outline" size="sm" onClick={start}>
                 Tes Ulang
@@ -164,7 +183,12 @@ function InterestPage() {
           >
             <div className="rounded-2xl bg-hero p-5 text-primary-foreground">
               <p className="text-xs font-semibold">Tipe Minat Utama</p>
-              <h2 className="mt-2 text-2xl font-extrabold">{INTEREST_TYPES[result.top].name}</h2>
+              <h2 className="mt-2 flex items-center gap-2.5 text-2xl font-extrabold">
+                <span className="text-3xl" aria-hidden="true">
+                  {RIASEC_EMOJI[result.top]}
+                </span>
+                <span>{INTEREST_TYPES[result.top].name}</span>
+              </h2>
               <p className="mt-3 text-sm leading-relaxed">{INTEREST_TYPES[result.top].desc}</p>
               <p className="mt-3 text-xs opacity-80">
                 Diisi {new Date(result.takenAt).toLocaleDateString("id-ID")}
@@ -173,8 +197,13 @@ function InterestPage() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {RIASEC_TYPES.map((t) => (
                 <div key={t} className="rounded-xl border border-border p-3">
-                  <p className="mb-2 text-xs font-bold">
-                    {INTEREST_TYPES[t].name} · {result.scores[t]}/10
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-bold">
+                    <span className="text-base" aria-hidden="true">
+                      {RIASEC_EMOJI[t]}
+                    </span>
+                    <span>
+                      {INTEREST_TYPES[t].name} · {result.scores[t]}/10
+                    </span>
                   </p>
                   <Progress value={result.scores[t] * 10} aria-label={`Skor minat ${t}`} />
                 </div>
@@ -186,7 +215,7 @@ function InterestPage() {
             </p>
           </Panel>
           <Panel
-            title="Rekomendasi jurusan & prospek karier"
+            title="🎓 Rekomendasi jurusan & prospek karier"
             desc="Empat bidang untuk dieksplorasi, dengan contoh kampus dari katalog. Bukan jaminan kerja atau kecocokan mutlak."
           >
             <div className="grid gap-4 md:grid-cols-2">
@@ -200,7 +229,12 @@ function InterestPage() {
                     key={`${r.campus.id}:${r.major.name}`}
                     className="flex flex-col rounded-2xl border border-border p-4"
                   >
-                    <GraduationCap className="mb-3 size-6 text-primary" />
+                    <div className="mb-3 flex items-center gap-2">
+                      <span className="text-2xl" aria-hidden="true">
+                        {RIASEC_EMOJI[result.top]}
+                      </span>
+                      <GraduationCap className="size-5 text-primary" />
+                    </div>
                     <h3 className="text-base font-bold">{r.major.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {r.campus.name} ({r.campus.short}) · {r.campus.type}
