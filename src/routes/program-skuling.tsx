@@ -5,8 +5,9 @@ import { Mascot } from "@/components/mascot";
 import { Panel } from "@/components/page-bits";
 import { COUPON_STEPS, CopyCodeButton, CouponBox, NumberedSteps } from "@/components/skuling";
 import { Button } from "@/components/ui/button";
-import { SKULING_BENEFITS, SKULING_COMPARISON } from "@/lib/skuling-data";
+import { SKULING_BENEFITS, SKULING_COMPARISON, SKULING_PLANS } from "@/lib/skuling-data";
 import { COUPON_CODE, SKULING_URL } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/program-skuling")({
   head: () => ({
@@ -90,6 +91,51 @@ function ProgramSkulingPage() {
           );
         })}
       </section>
+
+      <Panel
+        title="Pilihan paket & langganan"
+        desc="Sesuaikan dengan pricelist aktif di aplikasi/web Skuling sebelum checkout."
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          {SKULING_PLANS.map((plan) => (
+            <article
+              key={plan.id}
+              className={cn(
+                "flex flex-col rounded-2xl border p-5",
+                plan.highlight
+                  ? "border-primary bg-accent/40 shadow-xs"
+                  : "border-border bg-card",
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-extrabold text-foreground">{plan.name}</h2>
+                  <p className="text-xs text-muted-foreground">{plan.duration}</p>
+                </div>
+                {plan.highlight ? (
+                  <span className="rounded-full bg-cta px-2.5 py-0.5 text-[11px] font-extrabold text-cta-foreground">
+                    {plan.highlight}
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-3 text-xl font-extrabold text-primary">{plan.priceLabel}</p>
+              <ul className="mt-3 flex-1 space-y-2 text-sm text-foreground">
+                {plan.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild className="mt-5 rounded-full" variant={plan.highlight ? "cta" : "outline"}>
+                <a href={SKULING_URL} target="_blank" rel="noopener noreferrer">
+                  Cek Paket di Skuling <ExternalLink className="size-4" />
+                </a>
+              </Button>
+            </article>
+          ))}
+        </div>
+      </Panel>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel title="Paket Gratis vs Pro" desc="Gambaran umum; rincian terbaru ada di skuling.id.">
