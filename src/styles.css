@@ -15,6 +15,10 @@
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger-ink: var(--danger-ink);
   --color-primary-deep: var(--primary-deep);
   --shadow-card: var(--elev-card);
   --shadow-pop: var(--elev-pop);
@@ -85,6 +89,10 @@
   --success: oklch(0.64 0.18 155);
   --success-foreground: oklch(0.99 0.003 247.858);
   --destructive: oklch(0.6 0.23 25);
+  --success-ink: oklch(0.43 0.12 158);
+  --warning: oklch(0.8 0.17 78);
+  --warning-ink: oklch(0.46 0.12 58);
+  --danger-ink: oklch(0.5 0.2 25);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.91 0.02 258);
   --input: oklch(0.9 0.025 258);
@@ -143,4 +151,87 @@
   border-radius: var(--radius-2xl);
   box-shadow: var(--elev-card);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+/*
+ * Aksen per kategori fitur. Pasang tone-* pada pembungkus, lalu pakai hero-surface (banner),
+ * tone-soft (kartu berlatar lembut), tone-bar, tone-text, dan tone-tile di dalamnya.
+ */
+@utility tone-blue {
+  --tone: oklch(0.546 0.245 262.881);
+  --tone-2: oklch(0.511 0.262 276.966);
+}
+
+@utility tone-sky {
+  --tone: oklch(0.588 0.158 241.966);
+  --tone-2: oklch(0.546 0.245 262.881);
+}
+
+@utility tone-emerald {
+  --tone: oklch(0.596 0.145 163.225);
+  --tone-2: oklch(0.511 0.096 186.391);
+}
+
+@utility tone-violet {
+  --tone: oklch(0.541 0.281 293.009);
+  --tone-2: oklch(0.558 0.288 302.321);
+}
+
+@utility tone-amber {
+  --tone: oklch(0.828 0.189 84.429);
+  --tone-2: oklch(0.75 0.183 55.934);
+  --tone-fg: var(--cta-foreground);
+  --tone-accent: var(--primary);
+  --tone-ink: oklch(0.47 0.12 50);
+}
+
+@utility hero-surface {
+  background-image: linear-gradient(
+    135deg,
+    var(--tone, var(--primary)),
+    var(--tone-2, var(--primary-deep))
+  );
+  color: var(--tone-fg, var(--primary-foreground));
+}
+
+@utility hero-accent {
+  color: var(--tone-accent, var(--cta));
+}
+
+@utility tone-soft {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--tone, var(--primary)) 9%, var(--card)),
+    color-mix(in oklab, var(--tone-2, var(--primary)) 4%, var(--card))
+  );
+  border-color: color-mix(in oklab, var(--tone, var(--primary)) 22%, var(--border));
+}
+
+@utility tone-bar {
+  background-image: linear-gradient(
+    90deg,
+    var(--tone, var(--primary)),
+    var(--tone-2, var(--primary-deep))
+  );
+}
+
+@utility tone-text {
+  color: var(--tone-ink, var(--tone, var(--primary)));
+}
+
+@utility tone-tile {
+  background-color: color-mix(in oklab, var(--tone, var(--primary)) 13%, var(--card));
+}
+
+@utility card-lift {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--primary) 45%, transparent);
+    border-color: color-mix(in oklab, var(--tone, var(--primary)) 35%, var(--border));
+  }
 }

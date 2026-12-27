@@ -43,7 +43,7 @@ export const SCHEDULE_TAGS = [...SUBTEST_IDS, "UMUM"] as const;
 export type ScheduleTag = (typeof SCHEDULE_TAGS)[number];
 
 export const COUPON_CODE = "SKL-GASAMBIS";
-export const SKULING_URL = "https://skuling.id";
+export const SKULING_URL = "https://skuling.id/paket/";
 export const BRAND_HANDLE = "@sobatptn_id";
 
 const scoresSchema = z.object({
@@ -60,7 +60,7 @@ const targetSchema = z.object({
   id: z.string(),
   campus: z.string(),
   major: z.string(),
-  type: z.enum(["PTN", "PTS"]),
+  type: z.enum(["PTN", "PTS", "Vokasi"]),
   snbt: z.number().min(0).max(1000),
   rapor: z.number().min(0).max(100),
 });

@@ -106,6 +106,7 @@ function SnbpPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        tone="emerald"
         title="🧮 SNBP Tracker"
         desc="Nilai rapor semester 1–5. Semua rata-rata dihitung otomatis."
       />

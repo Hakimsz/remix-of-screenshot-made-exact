@@ -147,6 +147,7 @@ function ArtikelInfoPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        tone="sky"
         title="Artikel & Info"
         desc="Kabar terbaru SNPMB, TKA, SNBP, SNBT, dan olimpiade — ringkas dan langsung ke intinya."
       />

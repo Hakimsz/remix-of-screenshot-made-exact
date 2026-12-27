@@ -32,6 +32,7 @@ function TryoutMiniPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        tone="violet"
         title="🚀 Tryout UTBK Mini"
         desc="Simulasi tryout 7 subtes SNBT kini diarahkan langsung ke platform Skuling."
       />

@@ -113,6 +113,7 @@ function SnbtPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        tone="violet"
         title="📈 SNBT Tracker"
         desc="Riwayat tryout untuk 7 subtes resmi SNBT (skala 0–1000)."
         action={

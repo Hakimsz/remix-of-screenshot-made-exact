@@ -104,6 +104,7 @@ function InterestPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        tone="amber"
         title="🧭 Tes Minat Jurusan"
         desc="±5 menit • 10 pertanyaan • Kenali minat & gaya belajarmu."
       />

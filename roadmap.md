@@ -30,3 +30,10 @@
 - [x] Artikel & Info: filter tag, tampilan baca, artikel unggulan review Skuling
 - [x] Program Intensif & Voucher Skuling: keuntungan, gratis vs pro, 3 langkah, salin kode
 - [x] Rapikan menu Semua Fitur dan sidebar; tes route baru
+
+## Poles UI/UX & revisi (26 Des)
+- [ ] Pulihkan rumus yang hilang di calc.ts; perbaiki error build & tes
+- [ ] SKULING_URL ke /paket/; TKA skala 0–800 di rumus, teks, grafik
+- [ ] Redesign sesuai referensi PDF: Rasionalisasi TKA, Materi, Jadwal Seleksi, Analisis PTN (6 tab), Cek Kuota Sekolah
+- [ ] Logo toga di kartu share; hapus gambar maskot lama
+- [ ] Uji di browser desktop/HP; simpan perubahan
