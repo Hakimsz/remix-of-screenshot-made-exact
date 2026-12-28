@@ -50,10 +50,10 @@ const FEATURES = [
   },
   {
     to: "/tryout-mini",
-    title: "Tryout UTBK Mini",
-    desc: "Simulasi 7 subtes dalam 10 menit.",
-    badge: "GRATIS",
-    emoji: "📝",
+    title: "Tryout UTBK",
+    desc: "Tryout 7 subtes IRT langsung di Skuling.",
+    badge: "SKULING",
+    emoji: "🚀",
     iconBg: "bg-purple-50 border-purple-100",
   },
   {
@@ -137,7 +137,8 @@ function badgeClass(badge: string) {
     case "POPULER":
       return "bg-violet-100 text-violet-700";
     case "PROMO 10%":
-      return "bg-amber-200 text-amber-900";
+    case "SKULING":
+      return "bg-amber-200 text-amber-950";
     default:
       return "bg-emerald-100 text-emerald-700";
   }

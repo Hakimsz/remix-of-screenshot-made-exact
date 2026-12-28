@@ -32,8 +32,8 @@
 - [x] Rapikan menu Semua Fitur dan sidebar; tes route baru
 
 ## Poles UI/UX & revisi (26 Des)
-- [ ] Pulihkan rumus yang hilang di calc.ts; perbaiki error build & tes
-- [ ] SKULING_URL ke /paket/; TKA skala 0–800 di rumus, teks, grafik
-- [ ] Redesign sesuai referensi PDF: Rasionalisasi TKA, Materi, Jadwal Seleksi, Analisis PTN (6 tab), Cek Kuota Sekolah
-- [ ] Logo toga di kartu share; hapus gambar maskot lama
-- [ ] Uji di browser desktop/HP; simpan perubahan
+- [x] Pulihkan rumus yang hilang di calc.ts; perbaiki error build & tes
+- [x] SKULING_URL ke /paket/; TKA skala 0–800 di rumus, teks, grafik
+- [x] Redesign sesuai referensi PDF: Rasionalisasi TKA, Materi, Jadwal Seleksi, Analisis PTN (6 tab), Cek Kuota Sekolah
+- [x] Hapus gambar maskot lama; selaraskan badge Tryout UTBK (SKULING)
+- [ ] Uji visual di browser desktop/HP; simpan perubahan
