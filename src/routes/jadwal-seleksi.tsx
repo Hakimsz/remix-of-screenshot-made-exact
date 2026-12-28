@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { CalendarPlus, ExternalLink } from "lucide-react";
 
-import { PageHeader } from "@/components/page-bits";
+import { InfoNote, PageHero, PillTabs, StatusPill, type StatusKind } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
 import { daysUntil, eventStatus, type EventStatus } from "@/lib/calc";
-import { formatDateRange, todayISO } from "@/lib/format";
+import { formatDateRange, googleCalendarUrl, monthChip, todayISO } from "@/lib/format";
 import { JALUR, SELEKSI_EVENTS, SNPMB_SOURCE_URL, type Jalur } from "@/lib/info-data";
 import { cn } from "@/lib/utils";
 
@@ -37,126 +37,203 @@ export const Route = createFileRoute("/jadwal-seleksi")({
   component: JadwalSeleksiPage,
 });
 
-const STATUS: Record<EventStatus, { label: string; badge: string; dot: string }> = {
-  segera: { label: "Segera", badge: "bg-highlight/20 text-primary", dot: "bg-highlight" },
-  berlangsung: { label: "Berlangsung", badge: "bg-cta text-cta-foreground", dot: "bg-cta" },
-  selesai: { label: "Selesai", badge: "bg-muted text-muted-foreground", dot: "bg-border" },
+const STATUS: Record<EventStatus, { label: string; kind: StatusKind }> = {
+  segera: { label: "Segera", kind: "info" },
+  berlangsung: { label: "Berlangsung", kind: "warn" },
+  selesai: { label: "Selesai", kind: "muted" },
 };
+
+const JALUR_EMOJI: Record<Jalur, string> = { SNBP: "🧮", SNBT: "📝", TKA: "📐", Mandiri: "🏛️" };
+const jalurLabel = (j: Jalur) => (j === "Mandiri" ? "Jalur Mandiri" : j);
+
+type Row = (typeof SELEKSI_EVENTS)[number] & { status: EventStatus };
+
+function TimelineItem({ event, today, next }: { event: Row; today: string; next: boolean }) {
+  const st = STATUS[event.status];
+  const chip = monthChip(event.start);
+  const days = daysUntil(event.start, today);
+  const done = event.status === "selesai";
+  return (
+    <li className="relative grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 sm:grid-cols-[3.75rem_minmax(0,1fr)] sm:gap-4">
+      <div
+        className={cn(
+          "relative z-10 flex h-14 flex-col items-center justify-center rounded-2xl text-center shadow-xs",
+          done ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground",
+        )}
+      >
+        <span className="text-sm font-extrabold leading-none">{chip.month}</span>
+        <span className="mt-1 text-[10px] font-bold leading-none opacity-80">{chip.year}</span>
+      </div>
+      <article
+        className={cn(
+          "card-surface min-w-0 p-4",
+          next && "border-2 border-primary",
+          event.status === "berlangsung" && "border-2 border-warning",
+          done && "opacity-75",
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {next ? (
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-primary-foreground">
+              Berikutnya
+            </span>
+          ) : null}
+          <StatusPill kind="info">
+            {JALUR_EMOJI[event.jalur]} {jalurLabel(event.jalur)}
+          </StatusPill>
+          <StatusPill kind={st.kind}>{st.label}</StatusPill>
+          <StatusPill kind={event.official ? "good" : "warn"}>
+            {event.official ? "Resmi" : "Perkiraan"}
+          </StatusPill>
+          {event.status === "segera" ? (
+            <span className="ml-auto text-xs font-bold tabular-nums text-primary">
+              {days} hari lagi
+            </span>
+          ) : null}
+        </div>
+        <h3 className="mt-2 text-base font-bold text-foreground">{event.title}</h3>
+        <p className="mt-0.5 text-sm font-semibold text-primary">
+          {formatDateRange(event.start, event.end)}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{event.note}</p>
+        {done ? null : (
+          <a
+            href={googleCalendarUrl(event.title, event.start, event.end, event.note)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-primary transition-colors hover:bg-accent"
+          >
+            <CalendarPlus className="size-3.5" /> Simpan ke Google Kalender
+          </a>
+        )}
+      </article>
+    </li>
+  );
+}
+
+function Timeline({ rows, today, nextId }: { rows: Row[]; today: string; nextId: string | null }) {
+  return (
+    <ol className="relative space-y-3">
+      <span
+        aria-hidden
+        className="absolute bottom-4 left-[1.6rem] top-4 border-l-2 border-dashed border-border sm:left-[1.85rem]"
+      />
+      {rows.map((e) => (
+        <TimelineItem key={e.id} event={e} today={today} next={e.id === nextId} />
+      ))}
+    </ol>
+  );
+}
 
 function JadwalSeleksiPage() {
   const { jalur } = Route.useSearch();
   const navigate = Route.useNavigate();
   const today = todayISO();
 
-  const events = SELEKSI_EVENTS.filter((e) => !jalur || e.jalur === jalur)
-    .map((e) => ({ ...e, status: eventStatus(e.start, e.end, today) }))
-    .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const all: Row[] = SELEKSI_EVENTS.map((e) => ({
+    ...e,
+    status: eventStatus(e.start, e.end, today),
+  })).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const events = all.filter((e) => !jalur || e.jalur === jalur);
+  const active = events.filter((e) => e.status !== "selesai");
+  const finished = events.filter((e) => e.status === "selesai");
+  const upcoming = all.filter((e) => e.status === "segera").slice(0, 3);
+  const nextId = events.find((e) => e.status === "segera")?.id ?? null;
   const count = (s: EventStatus) => events.filter((e) => e.status === s).length;
-  const filters: { value: Jalur | null; label: string }[] = [
-    { value: null, label: "Semua" },
-    ...JALUR.map((j) => ({ value: j, label: j === "Mandiri" ? "Jalur Mandiri" : j })),
+
+  const filters = [
+    { value: "Semua" as const, label: "Semua", emoji: "🗓️" },
+    ...JALUR.map((j) => ({ value: j, label: jalurLabel(j), emoji: JALUR_EMOJI[j] })),
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Jadwal Seleksi PTN"
-        desc="Tanggal penting SNBP, SNBT, TKA, dan Jalur Mandiri PTN 2027 dalam satu timeline."
-        action={
-          <Button asChild variant="outline" size="sm" className="rounded-full">
-            <a href={SNPMB_SOURCE_URL} target="_blank" rel="noopener noreferrer">
-              Jadwal resmi SNPMB <ExternalLink />
-            </a>
-          </Button>
+      <PageHero
+        tone="blue"
+        eyebrow="SNBP · SNBT · TKA · Mandiri"
+        title="Jadwal Seleksi"
+        highlight="PTN 2027"
+        desc="Semua tanggal penting dalam satu halaman. Tandai agendamu supaya tidak ada yang terlewat."
+        actions={
+          <>
+            <Button asChild variant="cta" className="rounded-full">
+              <a href="#timeline">Lihat semua jadwal ↓</a>
+            </Button>
+            <Button asChild variant="secondary" className="rounded-full">
+              <a href={SNPMB_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                Jadwal resmi SNPMB <ExternalLink />
+              </a>
+            </Button>
+          </>
         }
       />
 
-      <div className="rounded-2xl border border-highlight/30 bg-highlight/10 p-4 text-sm text-primary">
-        Agenda bertanda <strong>Resmi</strong> mengikuti jadwal SNPMB 2027. Agenda bertanda{" "}
-        <strong>Perkiraan</strong> (TKA dan Jalur Mandiri) disusun dari pola tahun sebelumnya dan
-        bisa berubah — selalu cek laman resmi panitia atau PTN tujuan.
-      </div>
+      {upcoming.length > 0 ? (
+        <section aria-label="Agenda terdekat" className="grid gap-3 sm:grid-cols-3">
+          {upcoming.map((e) => (
+            <div key={e.id} className="card-surface card-lift border-l-4 border-l-primary p-4">
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-primary">
+                {jalurLabel(e.jalur)}
+              </p>
+              <p className="mt-1 truncate text-sm font-bold text-foreground" title={e.title}>
+                {e.title}
+              </p>
+              <p className="mt-1 text-primary">
+                <span className="text-3xl font-extrabold tabular-nums">
+                  {daysUntil(e.start, today)}
+                </span>{" "}
+                <span className="text-xs font-bold">hari lagi</span>
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {formatDateRange(e.start, e.end)}
+              </p>
+            </div>
+          ))}
+        </section>
+      ) : null}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter jalur masuk">
-        {filters.map((f) => {
-          const active = (jalur ?? null) === f.value;
-          return (
-            <Button
-              key={f.label}
-              type="button"
-              size="sm"
-              variant={active ? "default" : "outline"}
-              aria-pressed={active}
-              className="rounded-full"
-              onClick={() =>
-                navigate({
-                  to: ".",
-                  search: f.value ? { jalur: f.value } : {},
-                  replace: true,
-                  resetScroll: false,
-                })
-              }
-            >
-              {f.label}
-            </Button>
-          );
-        })}
-      </div>
+      <PillTabs
+        label="Filter jalur masuk"
+        items={filters}
+        value={jalur ?? "Semua"}
+        onChange={(v) =>
+          void navigate({
+            to: ".",
+            search: v === "Semua" ? {} : { jalur: v },
+            replace: true,
+            resetScroll: false,
+          })
+        }
+      />
 
-      <div className="grid grid-cols-3 gap-3">
+      <InfoNote>
+        Agenda <strong>Resmi</strong> mengikuti jadwal SNPMB 2027. Agenda <strong>Perkiraan</strong>{" "}
+        (TKA dan Jalur Mandiri) disusun dari pola tahun sebelumnya dan bisa berubah — selalu cek
+        laman resmi panitia atau PTN tujuan.
+      </InfoNote>
+
+      <div className="flex flex-wrap gap-2 text-sm" aria-label="Ringkasan status">
         {(["berlangsung", "segera", "selesai"] as const).map((s) => (
-          <div key={s} className="card-surface p-3 text-center sm:p-4">
-            <p className="text-2xl font-extrabold tabular-nums text-foreground">{count(s)}</p>
-            <p className="text-xs font-semibold text-muted-foreground">{STATUS[s].label}</p>
-          </div>
+          <StatusPill key={s} kind={STATUS[s].kind} className="px-3 py-1 text-xs">
+            {count(s)} {STATUS[s].label}
+          </StatusPill>
         ))}
       </div>
 
-      <ol
-        className="relative space-y-3 border-l-2 border-border pl-5 sm:pl-6"
-        aria-label="Timeline"
-      >
-        {events.map((e) => {
-          const st = STATUS[e.status];
-          const days = daysUntil(e.start, today);
-          return (
-            <li key={e.id} className="relative">
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute -left-[27px] top-5 size-3 rounded-full ring-4 ring-background sm:-left-[31px]",
-                  st.dot,
-                )}
-              />
-              <article
-                className={cn(
-                  "card-surface p-4",
-                  e.status === "berlangsung" && "border-cta",
-                  e.status === "selesai" && "opacity-70",
-                )}
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
-                    {e.jalur === "Mandiri" ? "Jalur Mandiri" : e.jalur}
-                  </span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", st.badge)}>
-                    {st.label}
-                    {e.status === "segera" ? ` · H-${days}` : ""}
-                  </span>
-                  <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                    {e.official ? "Resmi" : "Perkiraan"}
-                  </span>
-                </div>
-                <h2 className="mt-2 text-base font-bold text-foreground">{e.title}</h2>
-                <p className="mt-0.5 text-sm font-semibold text-primary">
-                  {formatDateRange(e.start, e.end)}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">{e.note}</p>
-              </article>
-            </li>
-          );
-        })}
-      </ol>
+      <section id="timeline" aria-label="Timeline" className="scroll-mt-20 space-y-6">
+        {active.length > 0 ? (
+          <div className="space-y-3">
+            <h2 className="text-lg font-extrabold text-foreground">Berlangsung & akan datang</h2>
+            <Timeline rows={active} today={today} nextId={nextId} />
+          </div>
+        ) : null}
+        {finished.length > 0 ? (
+          <div className="space-y-3">
+            <h2 className="text-lg font-extrabold text-muted-foreground">Sudah selesai</h2>
+            <Timeline rows={finished} today={today} nextId={null} />
+          </div>
+        ) : null}
+      </section>
     </div>
   );
 }
