@@ -118,12 +118,13 @@ export function schoolQuota(
   return { percent, seats, ranking: { eligible, gap, nearLimit: eligible && gap <= 3 } };
 }
 
+export const TKA_MIN = 0;
 export const TKA_MAX = 800;
 
 /** Ambang skor TKA (0–800) agar rapor dianggap selaras; keketatan sekolah menaikkan ambang. */
 export function tkaBand(rapor: number, competition: SchoolCompetition) {
   const adjustment = { rendah: 0, sedang: 3, tinggi: 5 }[competition];
-  const clampTka = (n: number) => Math.min(TKA_MAX, Math.max(0, Math.round(n)));
+  const clampTka = (n: number) => Math.min(TKA_MAX, Math.max(TKA_MIN, Math.round(n)));
   return {
     min: clampTka((rapor - 5 + adjustment) * 8),
     near: clampTka((rapor - 15 + adjustment) * 8),

@@ -37,9 +37,27 @@ const ACCREDITATIONS: { value: Accreditation; label: string }[] = [
 ];
 
 const NEXT_LINKS = [
-  { to: "/analisis-ptn", tab: "snbp", emoji: "🧮", title: "Analisis SNBP", desc: "Peluang di pilihan prodi dari rapor dan prestasi." },
-  { to: "/analisis-ptn", tab: "snbt", emoji: "📝", title: "Analisis SNBT", desc: "Bandingkan skor tryout dengan target prodi." },
-  { to: "/rasionalisasi-tka", tab: null, emoji: "📐", title: "Cek TKA & Rapor", desc: "Lihat apakah rapormu selaras dengan skor TKA." },
+  {
+    to: "/analisis-ptn",
+    tab: "snbp",
+    emoji: "🧮",
+    title: "Analisis SNBP",
+    desc: "Peluang di pilihan prodi dari rapor dan prestasi.",
+  },
+  {
+    to: "/analisis-ptn",
+    tab: "snbt",
+    emoji: "📝",
+    title: "Analisis SNBT",
+    desc: "Bandingkan skor tryout dengan target prodi.",
+  },
+  {
+    to: "/rasionalisasi-tka",
+    tab: null,
+    emoji: "📐",
+    title: "Cek TKA & Rapor",
+    desc: "Lihat apakah rapormu selaras dengan skor TKA.",
+  },
 ] as const;
 
 function Step({ n, children }: { n: number; children: string }) {
@@ -67,10 +85,12 @@ function SchoolQuotaPage() {
   const ranking = result.ranking;
   const totalNum = Number(total);
   const rankNum = Number(rank);
+  const quotaPct =
+    result.seats !== null && totalNum > 0
+      ? Math.min(100, Math.max(0, (result.seats / totalNum) * 100))
+      : result.percent;
   const rankPct =
-    ranking && totalNum > 0
-      ? Math.min(98, Math.max(2, Math.round((rankNum / totalNum) * 100)))
-      : 0;
+    ranking && totalNum > 0 ? Math.min(98, Math.max(2, (rankNum / totalNum) * 100)) : 0;
 
   return (
     <div className="tone-emerald space-y-5">
@@ -112,7 +132,12 @@ function SchoolQuotaPage() {
                     )}
                   >
                     <span className="block text-sm font-extrabold">{a.label}</span>
-                    <span className={cn("block text-xs", active ? "opacity-85" : "text-muted-foreground")}>
+                    <span
+                      className={cn(
+                        "block text-xs",
+                        active ? "opacity-85" : "text-muted-foreground",
+                      )}
+                    >
                       kuota {schoolQuota(a.value, false, null, null).percent}%
                     </span>
                   </button>
@@ -228,7 +253,9 @@ function SchoolQuotaPage() {
           <div
             className={cn(
               "rounded-2xl border p-4 sm:p-5",
-              ranking.eligible ? "border-success/40 bg-success/10" : "border-warning/60 bg-warning/15",
+              ranking.eligible
+                ? "border-success/40 bg-success/10"
+                : "border-warning/60 bg-warning/15",
             )}
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -253,12 +280,12 @@ function SchoolQuotaPage() {
               <div className="relative h-4 rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-success/70"
-                  style={{ width: `${result.percent}%` }}
+                  style={{ width: `${quotaPct}%` }}
                 />
                 <span
                   aria-hidden
                   className="absolute -top-1 h-6 w-0.5 bg-success-ink"
-                  style={{ left: `${result.percent}%` }}
+                  style={{ left: `${quotaPct}%` }}
                 />
                 <span
                   className={cn(

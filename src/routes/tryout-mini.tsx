@@ -10,16 +10,17 @@ import { SKULING_URL } from "@/lib/types";
 export const Route = createFileRoute("/tryout-mini")({
   head: () => ({
     meta: [
-      { title: "Tryout UTBK Mini — Skuling | Sobat PTN" },
+      { title: "Tryout UTBK — Skuling | Sobat PTN" },
       {
         name: "description",
         content:
           "Simulasi dan tryout UTBK SNBT 7 subtes dengan sistem IRT langsung di aplikasi/web Skuling. Gunakan kode SKL-GASAMBIS untuk diskon 10%.",
       },
-      { property: "og:title", content: "Tryout UTBK Mini — Skuling | Sobat PTN" },
+      { property: "og:title", content: "Tryout UTBK — Skuling | Sobat PTN" },
       {
         property: "og:description",
-        content: "Akses tryout UTBK SNBT 7 subtes di Skuling dengan diskon 10% pakai kode SKL-GASAMBIS.",
+        content:
+          "Akses tryout UTBK SNBT 7 subtes di Skuling dengan diskon 10% pakai kode SKL-GASAMBIS.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -33,8 +34,8 @@ function TryoutMiniPage() {
     <div className="space-y-5">
       <PageHeader
         tone="violet"
-        title="🚀 Tryout UTBK Mini"
-        desc="Simulasi tryout 7 subtes SNBT kini diarahkan langsung ke platform Skuling."
+        title="🚀 Tryout UTBK"
+        desc="Simulasi tryout 7 subtes SNBT diarahkan langsung ke platform Skuling."
       />
 
       <section className="card-surface overflow-hidden p-5 sm:p-8">
@@ -65,8 +66,14 @@ function TryoutMiniPage() {
 
         <ul className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
-            ["📝 7 Subtes Lengkap", "PU, PPU, PBM, PK, LBI, LBE, dan PM dengan format latihan terarah."],
-            ["📊 Evaluasi Progres", "Pantau kelemahan per subtes lalu catat hasilnya di SNBT Tracker."],
+            [
+              "📝 7 Subtes Lengkap",
+              "PU, PPU, PBM, PK, LBI, LBE, dan PM dengan format latihan terarah.",
+            ],
+            [
+              "📊 Evaluasi Progres",
+              "Pantau kelemahan per subtes lalu catat hasilnya di SNBT Tracker.",
+            ],
             ["🎁 Voucher 10%", "Gunakan kode SKL-GASAMBIS untuk hemat biaya program & tryout."],
           ].map(([title, desc]) => (
             <li key={title} className="rounded-2xl border border-border bg-muted/50 p-4">

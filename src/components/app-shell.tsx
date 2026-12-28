@@ -30,10 +30,7 @@ type NavItem = {
 const NAV_GROUPS: { label: string; items: readonly NavItem[] }[] = [
   {
     label: "Belajar",
-    items: [
-      ...NAV,
-      { to: "/tryout-mini", label: "Tryout UTBK", emoji: "🚀", badge: "SKULING" },
-    ],
+    items: [...NAV, { to: "/tryout-mini", label: "Tryout UTBK", emoji: "🚀", badge: "SKULING" }],
   },
 ];
 

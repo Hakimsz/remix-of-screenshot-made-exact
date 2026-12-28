@@ -221,6 +221,11 @@ function JadwalSeleksiPage() {
       </div>
 
       <section id="timeline" aria-label="Timeline" className="scroll-mt-20 space-y-6">
+        {active.length === 0 && finished.length === 0 ? (
+          <div className="card-surface p-6 text-center text-sm text-muted-foreground">
+            Belum ada agenda pada jalur ini. Coba pilih jalur lain untuk melihat timeline lengkap.
+          </div>
+        ) : null}
         {active.length > 0 ? (
           <div className="space-y-3">
             <h2 className="text-lg font-extrabold text-foreground">Berlangsung & akan datang</h2>
