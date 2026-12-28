@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import {
   CAMPUS_DISCLAIMER,
+  CAMPUS_PROVINCES,
   CAMPUSES,
   campusLogoUrl,
   type Campus,
@@ -38,7 +39,11 @@ import type { Target } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/target")({
-  validateSearch: z.object({ q: z.string().optional(), tipe: z.string().optional() }),
+  validateSearch: z.object({
+    q: z.string().optional(),
+    tipe: z.string().optional(),
+    prov: z.string().optional(),
+  }),
   head: () => ({
     meta: [
       { title: "Target Kampus PTN, Vokasi & PTS — Sobat PTN" },
@@ -105,6 +110,7 @@ function TargetPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const q = search.q ?? "";
+  const prov = search.prov ?? "semua";
   const tipe: "semua" | CampusType =
     search.tipe === "PTN" || search.tipe === "PTS" || search.tipe === "Vokasi"
       ? search.tipe
@@ -112,16 +118,19 @@ function TargetPage() {
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return CAMPUSES.filter((c) => tipe === "semua" || c.type === tipe).filter(
-      (c) =>
-        term === "" ||
-        c.name.toLowerCase().includes(term) ||
-        c.short.toLowerCase().includes(term) ||
-        c.city.toLowerCase().includes(term) ||
-        c.type.toLowerCase().includes(term) ||
-        c.majors.some((m) => m.name.toLowerCase().includes(term)),
-    );
-  }, [q, tipe]);
+    return CAMPUSES.filter((c) => tipe === "semua" || c.type === tipe)
+      .filter((c) => prov === "semua" || c.province === prov)
+      .filter(
+        (c) =>
+          term === "" ||
+          c.name.toLowerCase().includes(term) ||
+          c.short.toLowerCase().includes(term) ||
+          c.city.toLowerCase().includes(term) ||
+          c.province.toLowerCase().includes(term) ||
+          c.type.toLowerCase().includes(term) ||
+          c.majors.some((m) => m.name.toLowerCase().includes(term)),
+      );
+  }, [q, tipe, prov]);
 
   function addTarget(t: Omit<Target, "id">) {
     const id = newId();
@@ -241,36 +250,66 @@ function TargetPage() {
               className="h-11 rounded-full bg-card pl-9"
             />
           </div>
-          <div
-            className="flex shrink-0 flex-wrap gap-1 rounded-full border border-border bg-card p-1"
-            role="group"
-            aria-label="Filter kategori"
-          >
-            {FILTERS.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                aria-pressed={tipe === f.value}
-                onClick={() =>
-                  void navigate({
-                    to: ".",
-                    search: (prev) => ({
-                      ...prev,
-                      tipe: f.value === "semua" ? undefined : f.value,
-                    }),
-                    replace: true,
-                  })
-                }
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors",
-                  tipe === f.value
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent",
-                )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={prov}
+              onValueChange={(v) =>
+                void navigate({
+                  to: ".",
+                  search: (prev) => ({
+                    ...prev,
+                    prov: v === "semua" ? undefined : v,
+                  }),
+                  replace: true,
+                })
+              }
+            >
+              <SelectTrigger
+                className="h-10 w-full rounded-full bg-card sm:w-[190px]"
+                aria-label="Filter provinsi"
               >
-                {f.label}
-              </button>
-            ))}
+                <SelectValue placeholder="Semua provinsi" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="semua">Semua provinsi</SelectItem>
+                {CAMPUS_PROVINCES.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {p}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div
+              className="flex shrink-0 flex-wrap gap-1 rounded-full border border-border bg-card p-1"
+              role="group"
+              aria-label="Filter kategori"
+            >
+              {FILTERS.map((f) => (
+                <button
+                  key={f.value}
+                  type="button"
+                  aria-pressed={tipe === f.value}
+                  onClick={() =>
+                    void navigate({
+                      to: ".",
+                      search: (prev) => ({
+                        ...prev,
+                        tipe: f.value === "semua" ? undefined : f.value,
+                      }),
+                      replace: true,
+                    })
+                  }
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors",
+                    tipe === f.value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-accent",
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -296,8 +335,8 @@ function TargetPage() {
                   <CampusLogo id={c.id} short={c.short} type={c.type} />
                   <div className="min-w-0">
                     <h3 className="truncate text-base font-extrabold">{c.name}</h3>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="size-3.5" /> {c.city} • {c.short}
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <MapPin className="size-3.5 shrink-0" /> {c.city}, {c.province} • {c.short}
                     </p>
                   </div>
                   <span

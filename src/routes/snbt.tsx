@@ -360,7 +360,7 @@ const emptyDraft = (): Draft => ({
   PPU: null,
   PBM: null,
   PK: null,
-  LBI: null,
+  LIP: null,
   LBE: null,
   PM: null,
 });
@@ -411,7 +411,7 @@ function TryoutDialog({ onAdd }: { onAdd: (t: Tryout) => void }) {
                 PPU: scores.PPU ?? 0,
                 PBM: scores.PBM ?? 0,
                 PK: scores.PK ?? 0,
-                LBI: scores.LBI ?? 0,
+                LIP: scores.LIP ?? 0,
                 LBE: scores.LBE ?? 0,
                 PM: scores.PM ?? 0,
               },

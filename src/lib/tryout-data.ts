@@ -89,8 +89,8 @@ export const TRYOUT_QUESTIONS: TryoutQuestion[] = [
     ],
   },
   {
-    id: "to-lbi",
-    subtest: "LBI",
+    id: "to-lip",
+    subtest: "LIP",
     passage:
       "Banyak kota besar mulai membangun jalur sepeda. Namun, survei menunjukkan jalur itu jarang dipakai karena terputus-putus dan tidak terhubung dengan halte atau stasiun. Di kota yang jalur sepedanya tersambung dengan transportasi umum, jumlah pesepeda naik tiga kali lipat.",
     question: "Simpulan yang paling tepat berdasarkan teks tersebut adalah …",

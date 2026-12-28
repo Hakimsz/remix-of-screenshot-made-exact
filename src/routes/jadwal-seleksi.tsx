@@ -38,8 +38,8 @@ export const Route = createFileRoute("/jadwal-seleksi")({
 });
 
 const STATUS: Record<EventStatus, { label: string; kind: StatusKind }> = {
-  segera: { label: "Segera", kind: "info" },
-  berlangsung: { label: "Berlangsung", kind: "warn" },
+  berlangsung: { label: "Berlangsung", kind: "good" },
+  segera: { label: "Segera", kind: "warn" },
   selesai: { label: "Selesai", kind: "muted" },
 };
 
@@ -58,7 +58,11 @@ function TimelineItem({ event, today, next }: { event: Row; today: string; next:
       <div
         className={cn(
           "relative z-10 flex h-14 flex-col items-center justify-center rounded-2xl text-center shadow-xs",
-          done ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground",
+          done
+            ? "bg-muted text-muted-foreground"
+            : event.status === "berlangsung"
+              ? "bg-emerald-600 text-white"
+              : "bg-primary text-primary-foreground",
         )}
       >
         <span className="text-sm font-extrabold leading-none">{chip.month}</span>
@@ -68,7 +72,7 @@ function TimelineItem({ event, today, next }: { event: Row; today: string; next:
         className={cn(
           "card-surface min-w-0 p-4",
           next && "border-2 border-primary",
-          event.status === "berlangsung" && "border-2 border-warning",
+          event.status === "berlangsung" && "border-2 border-emerald-400 bg-emerald-50/30",
           done && "opacity-75",
         )}
       >
@@ -86,9 +90,11 @@ function TimelineItem({ event, today, next }: { event: Row; today: string; next:
             {event.official ? "Resmi" : "Perkiraan"}
           </StatusPill>
           {event.status === "segera" ? (
-            <span className="ml-auto text-xs font-bold tabular-nums text-primary">
-              {days} hari lagi
+            <span className="ml-auto text-xs font-bold tabular-nums text-amber-700">
+              {days === 0 ? "Hari ini" : `${days} hari lagi`}
             </span>
+          ) : event.status === "berlangsung" ? (
+            <span className="ml-auto text-xs font-bold text-emerald-700">Sedang berlangsung</span>
           ) : null}
         </div>
         <h3 className="mt-2 text-base font-bold text-foreground">{event.title}</h3>
@@ -137,7 +143,8 @@ function JadwalSeleksiPage() {
   const events = all.filter((e) => !jalur || e.jalur === jalur);
   const active = events.filter((e) => e.status !== "selesai");
   const finished = events.filter((e) => e.status === "selesai");
-  const upcoming = all.filter((e) => e.status === "segera").slice(0, 3);
+  const upcoming = all.filter((e) => e.status !== "selesai").slice(0, 3);
+  const nearest = upcoming[0] ?? null;
   const nextId = events.find((e) => e.status === "segera")?.id ?? null;
   const count = (s: EventStatus) => events.filter((e) => e.status === s).length;
 
@@ -168,27 +175,87 @@ function JadwalSeleksiPage() {
         }
       />
 
-      {upcoming.length > 0 ? (
-        <section aria-label="Agenda terdekat" className="grid gap-3 sm:grid-cols-3">
-          {upcoming.map((e) => (
-            <div key={e.id} className="card-surface card-lift border-l-4 border-l-primary p-4">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-primary">
-                {jalurLabel(e.jalur)}
-              </p>
-              <p className="mt-1 truncate text-sm font-bold text-foreground" title={e.title}>
-                {e.title}
-              </p>
-              <p className="mt-1 text-primary">
-                <span className="text-3xl font-extrabold tabular-nums">
-                  {daysUntil(e.start, today)}
-                </span>{" "}
-                <span className="text-xs font-bold">hari lagi</span>
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {formatDateRange(e.start, e.end)}
-              </p>
+      {nearest ? (
+        <section aria-label="Agenda terdekat" className="space-y-3">
+          {/* Kartu Highlight Agenda Terdekat */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#1D4ED8] p-5 text-white shadow-card sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-amber-300 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
+                    Agenda Terdekat
+                  </span>
+                  <StatusPill kind={STATUS[nearest.status].kind}>
+                    {STATUS[nearest.status].label}
+                  </StatusPill>
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white">
+                    {JALUR_EMOJI[nearest.jalur]} {jalurLabel(nearest.jalur)}
+                  </span>
+                </div>
+                <h2 className="text-lg font-extrabold leading-snug sm:text-xl">{nearest.title}</h2>
+                <p className="text-sm font-semibold text-sky-100">
+                  {formatDateRange(nearest.start, nearest.end)}
+                </p>
+                <p className="text-xs leading-relaxed text-sky-100/90 sm:text-sm">
+                  {nearest.note}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-row items-center justify-between gap-3 rounded-2xl bg-white/12 px-5 py-3.5 backdrop-blur-xs sm:flex-col sm:text-center">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-sky-100">
+                    {nearest.status === "berlangsung" ? "Sisa Waktu" : "Hitung Mundur"}
+                  </p>
+                  <p className="text-3xl font-extrabold tabular-nums text-amber-300 sm:text-4xl">
+                    {nearest.status === "berlangsung"
+                      ? Math.max(0, daysUntil(nearest.end, today))
+                      : Math.max(0, daysUntil(nearest.start, today))}
+                  </p>
+                  <p className="text-xs font-bold text-white">
+                    {nearest.status === "berlangsung" ? "hari lagi ditutup" : "hari lagi"}
+                  </p>
+                </div>
+                <a
+                  href={googleCalendarUrl(nearest.title, nearest.start, nearest.end, nearest.note)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#1E3A8A] shadow-xs transition-opacity hover:opacity-90"
+                >
+                  <CalendarPlus className="size-3.5" /> Pengingat
+                </a>
+              </div>
             </div>
-          ))}
+          </div>
+
+          {upcoming.length > 1 ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {upcoming.map((e) => {
+                const st = STATUS[e.status];
+                const d = e.status === "berlangsung" ? daysUntil(e.end, today) : daysUntil(e.start, today);
+                return (
+                  <div key={e.id} className="card-surface card-lift border-l-4 border-l-primary p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wide text-primary">
+                        {jalurLabel(e.jalur)}
+                      </p>
+                      <StatusPill kind={st.kind}>{st.label}</StatusPill>
+                    </div>
+                    <p className="mt-1 truncate text-sm font-bold text-foreground" title={e.title}>
+                      {e.title}
+                    </p>
+                    <p className="mt-1 text-primary">
+                      <span className="text-2xl font-extrabold tabular-nums">{Math.max(0, d)}</span>{" "}
+                      <span className="text-xs font-bold">
+                        {e.status === "berlangsung" ? "hari tersisa" : "hari lagi"}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {formatDateRange(e.start, e.end)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
         </section>
       ) : null}
 

@@ -33,8 +33,8 @@ export const Route = createFileRoute("/kuota-sekolah")({
 
 const ACCREDITATIONS: { value: Accreditation; label: string; quotaLabel: string }[] = [
   { value: "A", label: "A", quotaLabel: "40%" },
-  { value: "B", label: "B", quotaLabel: "25%" },
-  { value: "C", label: "C / Lainnya", quotaLabel: "5%" },
+  { value: "B", label: "B", quotaLabel: "30%" },
+  { value: "C", label: "C / Lainnya", quotaLabel: "20%" },
 ];
 
 const NEXT_LINKS = [
