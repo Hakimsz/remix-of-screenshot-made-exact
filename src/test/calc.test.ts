@@ -7,7 +7,7 @@ const to = (id: string, date: string, s: number[]): Tryout => ({
   id,
   name: id,
   date,
-  scores: { PU: s[0]!, PPU: s[1]!, PBM: s[2]!, PK: s[3]!, LBI: s[4]!, LBE: s[5]!, PM: s[6]! },
+  scores: { PU: s[0]!, PPU: s[1]!, PBM: s[2]!, PK: s[3]!, LIP: s[4]!, LBE: s[5]!, PM: s[6]! },
 });
 
 describe("aturan perhitungan Sobat PTN", () => {

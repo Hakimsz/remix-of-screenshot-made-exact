@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SUBTEST_IDS = ["PU", "PPU", "PBM", "PK", "LBI", "LBE", "PM"] as const;
+export const SUBTEST_IDS = ["PU", "PPU", "PBM", "PK", "LIP", "LBE", "PM"] as const;
 export type SubtestId = (typeof SUBTEST_IDS)[number];
 
 export const SUBTESTS: Record<SubtestId, { name: string; tip: string }> = {
@@ -20,9 +20,9 @@ export const SUBTESTS: Record<SubtestId, { name: string; tip: string }> = {
     name: "Pengetahuan Kuantitatif",
     tip: "Ulangi konsep dasar aljabar, persentase, dan perbandingan. Drill 20 soal berwaktu, maksimal 1 menit per soal.",
   },
-  LBI: {
-    name: "Literasi Bahasa Indonesia",
-    tip: "Latihan 3 teks panjang per hari: tentukan gagasan utama tiap paragraf sebelum membaca pertanyaannya.",
+  LIP: {
+    name: "Literasi Ilmu Pengetahuan",
+    tip: "Latihan 3 teks ilmiah & sosial per hari: identifikasi hipotesis, bukti data, serta simpulan logis sebelum membaca opsi.",
   },
   LBE: {
     name: "Literasi Bahasa Inggris",
@@ -46,15 +46,26 @@ export const COUPON_CODE = "SKL-GASAMBIS";
 export const SKULING_URL = "https://skuling.id/paket/";
 export const BRAND_HANDLE = "@sobatptn_id";
 
-const scoresSchema = z.object({
-  PU: z.number().min(0).max(1000),
-  PPU: z.number().min(0).max(1000),
-  PBM: z.number().min(0).max(1000),
-  PK: z.number().min(0).max(1000),
-  LBI: z.number().min(0).max(1000),
-  LBE: z.number().min(0).max(1000),
-  PM: z.number().min(0).max(1000),
-});
+const scoresSchema = z.preprocess(
+  (val) => {
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      const obj = val as Record<string, unknown>;
+      if (obj["LIP"] === undefined && (obj["LBI"] !== undefined || obj["lbi"] !== undefined)) {
+        return { ...obj, LIP: obj["LBI"] ?? obj["lbi"] };
+      }
+    }
+    return val;
+  },
+  z.object({
+    PU: z.number().min(0).max(1000),
+    PPU: z.number().min(0).max(1000),
+    PBM: z.number().min(0).max(1000),
+    PK: z.number().min(0).max(1000),
+    LIP: z.number().min(0).max(1000),
+    LBE: z.number().min(0).max(1000),
+    PM: z.number().min(0).max(1000),
+  }),
+);
 
 const targetSchema = z.object({
   id: z.string(),
@@ -85,7 +96,10 @@ const blockSchema = z.object({
   start: z.string(),
   end: z.string(),
   title: z.string(),
-  tag: z.enum(SCHEDULE_TAGS),
+  tag: z.preprocess(
+    (val) => (typeof val === "string" && val.toUpperCase() === "LBI" ? "LIP" : val),
+    z.enum(SCHEDULE_TAGS),
+  ),
   done: z.boolean(),
 });
 
@@ -111,7 +125,13 @@ export const appDataSchema = z.object({
   primaryTargetId: z.string().nullable(),
   subjects: z.array(subjectSchema),
   tryouts: z.array(tryoutSchema),
-  learned: z.array(z.string()),
+  learned: z.preprocess(
+    (val) =>
+      Array.isArray(val)
+        ? val.map((item) => (typeof item === "string" ? item.replace(/^lbi-/i, "lip-") : item))
+        : val,
+    z.array(z.string()),
+  ),
   schedule: z.array(blockSchema),
   pomodoro: z.object({
     focus: z.number().int().min(1).max(180),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { miniTryoutResult } from "@/lib/calc";
-import { LATIHAN } from "@/lib/materi-data";
+import { LATIHAN, MATERI } from "@/lib/materi-data";
 import { TRYOUT_QUESTIONS } from "@/lib/tryout-data";
 import { SUBTEST_IDS } from "@/lib/types";
 
@@ -13,6 +13,21 @@ describe("Upgrade tahap 3", () => {
       expect(q.answer).toBeGreaterThanOrEqual(0);
       expect(q.answer).toBeLessThan(5);
       expect(q.steps.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it("materi: minimal 3 topik per subtes dengan minimal 3 soal A–E per topik", () => {
+    for (const id of SUBTEST_IDS) {
+      const topics = MATERI.filter((m) => m.subtest === id);
+      expect(topics.length).toBeGreaterThanOrEqual(3);
+      for (const t of topics) {
+        expect(t.questions.length).toBeGreaterThanOrEqual(3);
+        for (const q of t.questions) {
+          expect(q.options).toHaveLength(5);
+          expect(q.answer).toBeGreaterThanOrEqual(0);
+          expect(q.answer).toBeLessThan(5);
+          expect(q.steps.length).toBeGreaterThanOrEqual(2);
+        }
+      }
     }
   });
   it("latihan soal: minimal 2 soal A–E per subtes", () => {

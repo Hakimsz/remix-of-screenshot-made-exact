@@ -68,7 +68,7 @@ function TryoutMiniPage() {
           {[
             [
               "📝 7 Subtes Lengkap",
-              "PU, PPU, PBM, PK, LBI, LBE, dan PM dengan format latihan terarah.",
+              "PU, PPU, PBM, PK, LIP, LBE, dan PM dengan format latihan terarah.",
             ],
             [
               "📊 Evaluasi Progres",

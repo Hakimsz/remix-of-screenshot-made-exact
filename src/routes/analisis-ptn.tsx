@@ -22,7 +22,6 @@ import { z } from "zod";
 import {
   estimateDemandScore,
   getJenjang,
-  getProvince,
   SELECTIVITY_META,
   SelectivityBadge,
   SubtestRadarChart,
@@ -118,7 +117,7 @@ const ALL_PROGRAMS: ProgramEntry[] = CAMPUSES.flatMap((campus) =>
     major,
     level: selectivity(major.snbt),
     jenjang: getJenjang(major.name),
-    province: getProvince(campus.city),
+    province: campus.province,
     demand: estimateDemandScore(major, campus.type),
   })),
 );

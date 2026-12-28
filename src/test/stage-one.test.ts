@@ -4,20 +4,20 @@ import { schoolQuota, selectivity, tkaBand, tkaValidation } from "@/lib/calc";
 describe("kuota sekolah", () => {
   it.each([
     ["A", 40],
-    ["B", 25],
-    ["C", 5],
+    ["B", 30],
+    ["C", 20],
   ] as const)("akreditasi %s memakai %s persen", (accreditation, seats) => {
     expect(schoolQuota(accreditation, false, 100, 1).seats).toBe(seats);
   });
   it.each([
     ["A", 45],
-    ["B", 30],
-    ["C", 10],
+    ["B", 35],
+    ["C", 25],
   ] as const)("e-Rapor menambah 5 poin persentase pada %s", (accreditation, seats) => {
     expect(schoolQuota(accreditation, true, 100, 1).seats).toBe(seats);
   });
   it("kursi pecahan dibulatkan ke bawah", () => {
-    expect(schoolQuota("B", false, 101, 25).seats).toBe(25);
+    expect(schoolQuota("B", false, 101, 25).seats).toBe(30);
   });
   it("peringkat tepat di batas eligible, berikutnya belum eligible", () => {
     expect(schoolQuota("A", false, 100, 40).ranking).toEqual({

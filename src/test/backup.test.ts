@@ -21,4 +21,25 @@ describe("backup JSON", () => {
     d.pomodoro.focus = 2.5;
     expect(appDataSchema.safeParse(d).success).toBe(false);
   });
+  it("migrates legacy LBI/lbi keys, schedule tags, and learned IDs to LIP", () => {
+    const legacy = JSON.parse(JSON.stringify(demoData()));
+    const lipScore = legacy.tryouts[0].scores.LIP;
+    delete legacy.tryouts[0].scores.LIP;
+    legacy.tryouts[0].scores.LBI = lipScore;
+    legacy.schedule.push({
+      id: "legacy-lbi",
+      day: 4,
+      start: "19:00",
+      end: "20:00",
+      title: "Latihan LBI lama",
+      tag: "LBI",
+      done: false,
+    });
+    legacy.learned.push("lbi-gagasan-utama");
+
+    const parsed = appDataSchema.parse(legacy);
+    expect(parsed.tryouts[0]?.scores.LIP).toBe(lipScore);
+    expect(parsed.schedule.at(-1)?.tag).toBe("LIP");
+    expect(parsed.learned).toContain("lip-gagasan-utama");
+  });
 });

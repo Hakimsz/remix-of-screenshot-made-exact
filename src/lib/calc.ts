@@ -106,7 +106,7 @@ export function schoolQuota(
   total: number | null,
   rank: number | null,
 ) {
-  const percent = { A: 40, B: 25, C: 5 }[accreditation] + (eRapor ? 5 : 0);
+  const percent = { A: 40, B: 30, C: 20 }[accreditation] + (eRapor ? 5 : 0);
   if (total === null || !Number.isSafeInteger(total) || total < 1)
     return { percent, seats: null, ranking: null };
   const seats = Math.floor((total * percent) / 100);
