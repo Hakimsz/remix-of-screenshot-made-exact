@@ -10,8 +10,55 @@ import {
 
 import { StatusPill, type StatusKind } from "@/components/page-bits";
 import type { Selectivity } from "@/lib/calc";
+import type { CampusMajor, CampusType } from "@/lib/campus-data";
 import { SUBTEST_IDS, SUBTESTS, type SubtestId } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+export type Jenjang = "S1" | "D4" | "D3";
+
+/** Menentukan jenjang studi dari nama program studi. */
+export function getJenjang(majorName: string): Jenjang {
+  if (/^D3\b/i.test(majorName.trim())) return "D3";
+  if (/^D4\b/i.test(majorName.trim())) return "D4";
+  return "S1";
+}
+
+const CITY_PROVINCE: Record<string, string> = {
+  Depok: "Jawa Barat",
+  Bandung: "Jawa Barat",
+  Bogor: "Jawa Barat",
+  Jakarta: "DKI Jakarta",
+  Yogyakarta: "DI Yogyakarta",
+  Surabaya: "Jawa Timur",
+  Malang: "Jawa Timur",
+  Semarang: "Jawa Tengah",
+  Surakarta: "Jawa Tengah",
+  Medan: "Sumatera Utara",
+  Makassar: "Sulawesi Selatan",
+};
+
+/** Mengelompokkan kota katalog ke provinsi untuk filter Cari Prodi. */
+export function getProvince(city: string): string {
+  return CITY_PROVINCE[city] ?? city;
+}
+
+/**
+ * Perkiraan tingkat minat pendaftar (indeks relatif katalog untuk papan "Paling Diminati").
+ * Bukan data resmi SNPMB.
+ */
+export function estimateDemandScore(major: CampusMajor, campusType: CampusType): number {
+  const n = major.name.toLowerCase();
+  let boost = 0;
+  if (n.includes("dokter")) boost += 145;
+  else if (n.includes("informatika") || n.includes("ilmu komputer") || n.includes("stei"))
+    boost += 125;
+  else if (n.includes("manajemen") || n.includes("akuntansi")) boost += 105;
+  else if (n.includes("psikologi") || n.includes("komunikasi") || n.includes("hukum")) boost += 95;
+  else if (n.includes("farmasi") || n.includes("bisnis") || n.includes("industri")) boost += 75;
+  else if (n.includes("guru sd")) boost += 120;
+  const typeBoost = campusType === "PTN" ? 180 : campusType === "Vokasi" ? 70 : 40;
+  return Math.round(major.snbt * 1.4 + major.rapor * 6 + boost + typeBoost);
+}
 
 export const SELECTIVITY_META: Record<
   Selectivity,
@@ -79,21 +126,19 @@ export function TargetVsYouTrack({
           className="h-3.5 w-full rounded-full"
           style={{
             background:
-              "linear-gradient(90deg, oklch(0.86 0.14 25) 0%, oklch(0.88 0.15 80) 48%, oklch(0.82 0.15 155) 100%)",
+              "linear-gradient(90deg, oklch(0.84 0.14 25) 0%, oklch(0.88 0.15 84) 50%, oklch(0.82 0.15 155) 100%)",
           }}
         />
-        {/* Penanda target */}
         <div
           className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
           style={{ left: `${targetPct}%` }}
         >
-          <span className="whitespace-nowrap rounded-md bg-foreground px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-background shadow-xs">
+          <span className="whitespace-nowrap rounded-md bg-[#1E3A8A] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white shadow-xs">
             Target {target}
             {unit}
           </span>
-          <span className="mt-0.5 h-6 w-0.5 bg-foreground" aria-hidden />
+          <span className="mt-0.5 h-6 w-0.5 bg-[#1E3A8A]" aria-hidden />
         </div>
-        {/* Penanda skor kamu */}
         <div
           className="absolute top-[25px] flex -translate-x-1/2 flex-col items-center"
           style={{ left: `${currentPct}%` }}
@@ -101,7 +146,7 @@ export function TargetVsYouTrack({
           <span
             className={cn(
               "size-5 rounded-full border-2 border-card shadow-sm",
-              ahead ? "bg-success-ink" : "bg-primary",
+              ahead ? "bg-success-ink" : "bg-amber-400",
             )}
             aria-hidden
           />
@@ -162,7 +207,7 @@ export function SubtestRadarChart({
               dataKey="target"
               stroke="#F59E0B"
               fill="#F59E0B"
-              fillOpacity={0.12}
+              fillOpacity={0.14}
               strokeDasharray="4 4"
               strokeWidth={2}
               isAnimationActive={false}
